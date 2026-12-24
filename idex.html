@@ -1,90 +1,2090 @@
-<!-- Dodawanie sezonów (tylko w Panelu Administratora) -->
-<form onsubmit="adminAddSeason(event)" class="liquid-glass rounded-2xl p-4 sm:p-5 space-y-3">
-  <h3 class="text-sm font-black uppercase tracking-wider text-amber-400">Dodaj sezon</h3>
-  <div class="flex flex-col sm:flex-row gap-2.5">
-    <input
-      id="adminSeasonNameInput"
-      type="text"
-      required
-      placeholder="Np. Sezon 4 · Hoenn"
-      class="flex-1 rounded-2xl bg-white/10 dark:bg-black/25 border border-white/15 px-3.5 py-2 text-xs sm:text-sm"
-    />
-    <button
-      type="submit"
-      class="px-4 py-2 rounded-full bg-amber-500 text-slate-950 font-extrabold text-xs shadow hover:scale-105 active:scale-95 transition-transform"
-    >
-      Zapisz sezon
-    </button>
+<!DOCTYPE html>
+<html lang="pl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#07090f" />
+  <title>PokémonStream</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --glass-bg: rgba(255, 255, 255, 0.11);
+      --glass-bg-strong: rgba(255, 255, 255, 0.16);
+      --glass-border: rgba(255, 255, 255, 0.20);
+      --glass-highlight: rgba(255, 255, 255, 0.36);
+      --dock-bg: rgba(18, 22, 34, 0.58);
+      --text-primary: #f8fafc;
+    }
+
+    html:not(.dark) {
+      --glass-bg: rgba(255, 255, 255, 0.48);
+      --glass-bg-strong: rgba(255, 255, 255, 0.66);
+      --glass-border: rgba(15, 23, 42, 0.12);
+      --glass-highlight: rgba(255, 255, 255, 0.88);
+      --dock-bg: rgba(255, 255, 255, 0.66);
+      --text-primary: #0f172a;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: var(--text-primary);
+      min-height: 100dvh;
+      overflow-x: hidden;
+      background-attachment: fixed;
+    }
+
+    html.dark body {
+      background-color: #07090f;
+      background-image:
+        radial-gradient(circle at 12% 14%, rgba(244, 63, 94, 0.22), transparent 36%),
+        radial-gradient(circle at 86% 18%, rgba(56, 189, 248, 0.20), transparent 38%),
+        radial-gradient(circle at 52% 88%, rgba(250, 204, 21, 0.15), transparent 42%),
+        linear-gradient(160deg, #07090f 0%, #0d1220 50%, #080a12 100%);
+    }
+
+    html:not(.dark) body {
+      background-color: #eef3fb;
+      background-image:
+        radial-gradient(circle at 12% 12%, rgba(244, 63, 94, 0.14), transparent 38%),
+        radial-gradient(circle at 88% 16%, rgba(59, 130, 246, 0.16), transparent 40%),
+        radial-gradient(circle at 50% 90%, rgba(245, 158, 11, 0.14), transparent 44%),
+        linear-gradient(160deg, #f4f7fc 0%, #e7eef9 52%, #f1f5fb 100%);
+    }
+
+    .liquid-glass {
+      position: relative;
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.24), inset 0 1px 0 var(--glass-highlight);
+    }
+
+    .liquid-glass-strong {
+      position: relative;
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 18px 42px -12px rgba(0, 0, 0, 0.34), inset 0 1px 0 var(--glass-highlight);
+    }
+
+    .liquid-dock {
+      background: var(--dock-bg);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.48), inset 0 1.5px 1px var(--glass-highlight);
+      touch-action: pan-y;
+      user-select: none;
+    }
+
+    .dock-indicator {
+      transition: transform 0.36s cubic-bezier(0.22, 1.25, 0.36, 1), width 0.28s ease;
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.34), rgba(251, 191, 36, 0.26));
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 6px 20px rgba(244, 63, 94, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+    }
+
+    /* Profile Avatar Achievement Frame Tiers (0, 1-4, 5-9, 10-14, 15-19, 20-24, 25) */
+    .avatar-frame-tier {
+      transition: border-color 0.3s ease, box-shadow 0.35s ease, transform 0.25s ease;
+    }
+
+    .avatar-frame-none {
+      border-color: rgba(255, 255, 255, 0.80);
+      box-shadow: 0 14px 28px -8px rgba(0, 0, 0, 0.35);
+    }
+
+    html:not(.dark) .avatar-frame-none {
+      border-color: #ffffff;
+    }
+
+    .avatar-frame-bronze {
+      border-color: #c27838;
+      box-shadow: 0 0 0 2px rgba(194, 120, 56, 0.28), 0 10px 24px -6px rgba(180, 105, 42, 0.45), inset 0 0 10px rgba(217, 145, 82, 0.22);
+    }
+
+    .avatar-frame-silver {
+      border-color: #cbd5e1;
+      box-shadow: 0 0 0 2px rgba(203, 213, 225, 0.34), 0 10px 26px -6px rgba(148, 163, 184, 0.5), inset 0 0 12px rgba(241, 245, 249, 0.28);
+    }
+
+    .avatar-frame-gold {
+      border-color: #facc15;
+      box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.35), 0 12px 28px -6px rgba(234, 179, 8, 0.55), inset 0 0 12px rgba(253, 224, 71, 0.28);
+    }
+
+    .avatar-frame-diamond {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.38), 0 0 22px rgba(56, 189, 248, 0.42), 0 12px 28px -6px rgba(14, 165, 233, 0.52), inset 0 0 14px rgba(125, 211, 252, 0.3);
+    }
+
+    @keyframes radiantShimmerPulse {
+      0%, 100% {
+        border-color: #f43f5e;
+        box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.45), 0 0 24px rgba(244, 63, 94, 0.65), 0 0 38px rgba(56, 189, 248, 0.45);
+      }
+      50% {
+        border-color: #facc15;
+        box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.55), 0 0 28px rgba(250, 204, 21, 0.72), 0 0 44px rgba(244, 63, 94, 0.55);
+      }
+    }
+
+    .avatar-frame-radiant {
+      animation: radiantShimmerPulse 2.4s ease-in-out infinite;
+    }
+
+    .vip-gold-badge {
+      background: linear-gradient(135deg, #fde047 0%, #facc15 45%, #eab308 100%);
+      color: #291700;
+      border: 1px solid rgba(254, 240, 138, 0.9);
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+      letter-spacing: 0.08em;
+    }
+
+    .admin-rank-badge {
+      background: linear-gradient(135deg, #f43f5e 0%, #e11d48 52%, #9333ea 100%);
+      color: #ffffff;
+      border: 1px solid rgba(254, 205, 211, 0.75);
+      box-shadow: 0 0 16px rgba(244, 63, 94, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      letter-spacing: 0.08em;
+    }
+
+    .toggle-track { transition: background-color 0.25s ease, border-color 0.25s ease; }
+    .toggle-thumb { transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+    .tab-panel { animation: tabFadeIn 0.24s ease-out; }
+    @keyframes tabFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.32); border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-dvh flex flex-col">
+
+  <!-- ==================== STICKY TOP BAR ==================== -->
+  <header class="sticky top-0 z-40 w-full px-3 sm:px-6 pt-3 pb-2">
+    <div class="max-w-6xl mx-auto liquid-glass-strong rounded-full px-3.5 sm:px-5 py-2 flex items-center justify-between gap-2">
+      <!-- Brand -->
+      <button type="button" onclick="switchTab('home')" class="flex items-center gap-2.5 text-left group focus:outline-none min-w-0">
+        <span class="w-8 h-8 rounded-full bg-gradient-to-br from-rose-500 via-red-500 to-amber-400 flex items-center justify-center shadow-md shrink-0 group-hover:scale-105 transition-transform">
+          <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2a10 10 0 0 0-9.95 9h6.06a4.002 4.002 0 0 1 7.78 0h6.06A10 10 0 0 0 12 2Zm0 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm-9.95-2A10 10 0 0 0 12 22a10 10 0 0 0 9.95-9h-6.06a4.002 4.002 0 0 1-7.78 0H2.05Z"/>
+          </svg>
+        </span>
+        <span class="font-black tracking-tight text-base sm:text-lg truncate">Pokémon<span class="text-rose-500">Stream</span></span>
+      </button>
+
+      <!-- Desktop Quick Search -->
+      <div class="hidden md:flex items-center gap-2 flex-1 max-w-xs mx-3">
+        <input id="topSearchInput" type="text" oninput="handleQuickSearch(this.value)" placeholder="Szukaj odcinka..." data-i18n-placeholder="topSearchPlaceholder" class="w-full rounded-full bg-white/10 dark:bg-black/25 border border-white/15 px-3.5 py-1.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-rose-500/60" />
+      </div>
+
+      <!-- Right Controls: Lang, Theme, Avatar + Badges -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button type="button" id="topLangBtn" onclick="toggleLanguage()" class="px-2.5 py-1.5 rounded-full text-xs font-extrabold liquid-glass hover:scale-105 active:scale-95 transition-transform">PL</button>
+        <button type="button" id="topThemeBtn" onclick="toggleTheme()" class="w-8 h-8 rounded-full flex items-center justify-center liquid-glass hover:scale-105 active:scale-95 transition-transform"></button>
+        <button type="button" onclick="switchTab('account')" class="flex items-center gap-1.5 sm:gap-2 pl-1 pr-2.5 py-1 rounded-full liquid-glass hover:scale-105 active:scale-95 transition-transform shrink-0">
+          <span id="topBarAvatarWrap" class="avatar-frame-tier avatar-frame-none w-7 h-7 rounded-full overflow-hidden border-2 bg-slate-800 flex items-center justify-center shrink-0">
+            <span id="topBarAvatarContainer" class="w-full h-full flex items-center justify-center"></span>
+          </span>
+          <span id="topBarUserName" class="hidden sm:inline text-xs font-extrabold max-w-[100px] truncate">Trener</span>
+          <span id="topBarAdminBadge" class="hidden admin-rank-badge px-2 py-0.5 rounded-full text-[10px] font-black uppercase shrink-0">ADMIN</span>
+          <span id="topBarVipBadge" class="hidden vip-gold-badge px-2 py-0.5 rounded-full text-[10px] font-black uppercase shrink-0">V.I.P</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 pt-2 pb-28">
+
+    <!-- ---------- TAB 1: HOME ---------- -->
+    <section id="tab-home" class="tab-panel space-y-6">
+      <div class="relative rounded-3xl overflow-hidden liquid-glass-strong aspect-video sm:aspect-auto sm:min-h-[340px] flex items-end">
+        <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png" alt="Pikachu Hero" onerror="this.src='https://placehold.co/1280x720/0f172a/facc15?text=PokemonStream'" class="absolute right-2 sm:right-10 top-1/2 -translate-y-1/2 w-40 sm:w-72 h-40 sm:h-72 object-contain opacity-90 drop-shadow-[0_20px_35px_rgba(250,204,21,0.3)] pointer-events-none" />
+        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/45 to-transparent"></div>
+        <div class="relative z-10 p-4 sm:p-8 max-w-xl space-y-2.5 sm:space-y-3 text-white">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider bg-rose-500/25 border border-rose-400/40 text-rose-200">
+            <span class="w-2 h-2 rounded-full bg-rose-400 animate-pulse"></span>
+            <span data-i18n="heroBadge">Kolekcja Serialowa HD</span>
+          </div>
+          <h1 class="text-xl sm:text-4xl font-black tracking-tight leading-tight" data-i18n="heroTitle">Wyrusz w podróż z Ashem i Pikachu</h1>
+          <p class="hidden sm:block text-sm text-slate-200/85 leading-relaxed" data-i18n="heroSubtitle">Oglądaj kultowe odcinki z regionów Kanto, Wysp Pomarańczowych i Johto, śledź swoje postępy, zdobywaj 25 osiągnięć i dyskutuj ze społecznością.</p>
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button type="button" onclick="playFeaturedEpisode()" class="px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-gradient-to-r from-rose-500 to-amber-500 text-white font-extrabold text-xs sm:text-sm shadow-lg hover:scale-105 active:scale-95 transition-transform flex items-center gap-1.5">
+              <span>▶</span>
+              <span data-i18n="heroPlayBtn">Oglądaj teraz</span>
+            </button>
+            <button type="button" onclick="switchTab('seasons')" class="px-4 py-2 sm:py-2.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-white font-bold text-xs sm:text-sm transition-colors" data-i18n="heroSeasonsBtn">Przeglądaj sezony</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Stats Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="liquid-glass rounded-2xl p-3.5">
+          <div class="text-[11px] font-bold uppercase tracking-wider opacity-65" data-i18n="statWatched">Obejrzane odcinki</div>
+          <div id="homeWatchedCount" class="text-xl sm:text-2xl font-black mt-1 text-rose-500">0</div>
+        </div>
+        <div class="liquid-glass rounded-2xl p-3.5">
+          <div class="text-[11px] font-bold uppercase tracking-wider opacity-65" data-i18n="statStreak">Dni passy</div>
+          <div id="homeStreakCount" class="text-xl sm:text-2xl font-black mt-1 text-amber-400">0</div>
+        </div>
+        <div class="liquid-glass rounded-2xl p-3.5">
+          <div class="text-[11px] font-bold uppercase tracking-wider opacity-65" data-i18n="statAchievements">Osiągnięcia</div>
+          <div id="homeAchCount" class="text-xl sm:text-2xl font-black mt-1 text-sky-400">0 / 25</div>
+        </div>
+        <div class="liquid-glass rounded-2xl p-3.5">
+          <div class="text-[11px] font-bold uppercase tracking-wider opacity-65" data-i18n="statRating">Średnia ocen</div>
+          <div id="homeAvgRating" class="text-xl sm:text-2xl font-black mt-1 text-emerald-400">★ 5.0</div>
+        </div>
+      </div>
+
+      <!-- Featured Episodes -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg sm:text-xl font-extrabold tracking-tight" data-i18n="homeTrendingTitle">Polecane odcinki</h2>
+          <button type="button" onclick="switchTab('seasons')" class="text-xs font-bold text-rose-500 hover:underline" data-i18n="seeAll">Zobacz wszystkie →</button>
+        </div>
+        <div id="homeEpisodesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ---------- TAB 2: SEASONS / EPISODES ---------- -->
+    <section id="tab-seasons" class="tab-panel hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 class="text-2xl font-black tracking-tight" data-i18n="seasonsTitle">Sezony i odcinki</h1>
+          <p class="text-xs sm:text-sm opacity-70" data-i18n="seasonsSubtitle">Wybierz region i kliknij odcinek, aby rozpocząć odtwarzanie.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2" id="seasonFilterBar"></div>
+      </div>
+      <div id="seasonsEpisodesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ---------- TAB 3: REVIEWS ---------- -->
+    <section id="tab-reviews" class="tab-panel hidden space-y-6">
+      <div class="liquid-glass-strong rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-rose-500" data-i18n="reviewsBadge">Społeczność</span>
+          <h1 class="text-2xl font-black tracking-tight mt-0.5" data-i18n="reviewsTitle">Recenzje i dyskusje</h1>
+          <div class="flex items-center gap-3 mt-2">
+            <span id="reviewsAvgScore" class="text-3xl font-black text-amber-400">5.0</span>
+            <div>
+              <div id="reviewsAvgStars" class="text-amber-400 text-sm">★★★★★</div>
+              <div id="reviewsTotalLabel" class="text-xs opacity-70">0 opinii</div>
+            </div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" onclick="setReviewRatingFilter('all')" id="revFilter-all" class="rev-filter-btn px-3 py-1.5 rounded-full text-xs font-extrabold bg-rose-500 text-white" data-i18n="filterAll">Wszystkie</button>
+          <button type="button" onclick="setReviewRatingFilter(5)" id="revFilter-5" class="rev-filter-btn px-3 py-1.5 rounded-full text-xs font-bold liquid-glass">5 ★</button>
+          <button type="button" onclick="setReviewRatingFilter(4)" id="revFilter-4" class="rev-filter-btn px-3 py-1.5 rounded-full text-xs font-bold liquid-glass">4 ★</button>
+          <button type="button" onclick="setReviewRatingFilter(3)" id="revFilter-3" class="rev-filter-btn px-3 py-1.5 rounded-full text-xs font-bold liquid-glass">3 ★</button>
+        </div>
+      </div>
+
+      <form onsubmit="submitNewReview(event)" class="liquid-glass rounded-3xl p-5 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-extrabold" data-i18n="addReviewHeading">Dodaj nową recenzję</h2>
+          <div class="flex items-center gap-1" id="starPicker">
+            <button type="button" data-val="1" onclick="selectReviewRating(1)" class="star-pick text-xl text-amber-400">★</button>
+            <button type="button" data-val="2" onclick="selectReviewRating(2)" class="star-pick text-xl text-amber-400">★</button>
+            <button type="button" data-val="3" onclick="selectReviewRating(3)" class="star-pick text-xl text-amber-400">★</button>
+            <button type="button" data-val="4" onclick="selectReviewRating(4)" class="star-pick text-xl text-amber-400">★</button>
+            <button type="button" data-val="5" onclick="selectReviewRating(5)" class="star-pick text-xl text-amber-400">★</button>
+          </div>
+        </div>
+        <input id="reviewTitleInput" type="text" required placeholder="Tytuł recenzji..." data-i18n-placeholder="reviewTitlePlaceholder" class="w-full rounded-2xl bg-white/10 dark:bg-black/25 border border-white/15 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/60" />
+        <textarea id="reviewBodyInput" rows="3" required placeholder="Podziel się wrażeniami z odcinków..." data-i18n-placeholder="reviewBodyPlaceholder" class="w-full rounded-2xl bg-white/10 dark:bg-black/25 border border-white/15 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/60"></textarea>
+        <div class="flex justify-end">
+          <button type="submit" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-rose-500 to-amber-500 text-white font-extrabold text-xs sm:text-sm shadow-lg hover:scale-105 active:scale-95 transition-transform" data-i18n="publishReviewBtn">Opublikuj opinię</button>
+        </div>
+      </form>
+
+      <div id="reviewsList" class="space-y-4"></div>
+    </section>
+
+    <!-- ---------- TAB 4: ACCOUNT & 25 ACHIEVEMENTS ---------- -->
+    <section id="tab-account" class="tab-panel hidden space-y-6">
+      <!-- Auth Card -->
+      <div id="authCard" class="max-w-md mx-auto liquid-glass-strong rounded-3xl p-6 space-y-5">
+        <div class="text-center space-y-1">
+          <h1 class="text-2xl font-black tracking-tight" data-i18n="authWelcomeTitle">Konto Trenera</h1>
+          <p class="text-xs opacity-70" data-i18n="authWelcomeSubtitle">Zaloguj się lub utwórz nowe konto, aby zapisywać postępy i 25 osiągnięć.</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-full bg-black/15 dark:bg-white/10">
+          <button type="button" id="authTabLogin" onclick="switchAuthMode('login')" class="py-2 rounded-full text-xs font-extrabold bg-rose-500 text-white shadow" data-i18n="authTabLogin">Logowanie</button>
+          <button type="button" id="authTabRegister" onclick="switchAuthMode('register')" class="py-2 rounded-full text-xs font-extrabold opacity-70 hover:opacity-100" data-i18n="authTabRegister">Rejestracja</button>
+        </div>
+
+        <!-- Saved Accounts Quick Fill -->
+        <div id="savedAccountsSection" class="hidden space-y-2">
+          <div class="text-[11px] font-bold uppercase tracking-wider opacity-70" data-i18n="savedAccountsLabel">Zapisane konta</div>
+          <div id="savedAccountsList" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Login Form -->
+        <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-bold mb-1 opacity-80" data-i18n="labelUsername">Nazwa użytkownika</label>
+            <input id="loginUsernameInput" type="text" required autocomplete="username" class="w-full rounded-2xl bg-white/10 dark:bg-black/25 border border-white/15 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/60" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1 opacity-80" data-i18n="labelPassword">Hasło</label>
+            <input id="loginPasswordInput" type="password" required autocomplete="current-password" class="w-full rounded-2xl bg-white/10 dark:bg-black/25 border border-white/15 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/60" />
+          </div>
+          <label class="flex items-center gap-2 cursor-pointer select-none text-xs font-semibold opacity-85">
+            <input id="rememberMeCheckbox" type="checkbox" checked class="w-4 h-4 rounded accent-rose-500" />
+            <span data-i18n="rememberMeLabel">Zapamiętaj mnie</span>
+          </label>
+          <p id="loginErrorMsg" class="hidden text-xs font-bold text-rose-400 bg-rose-500/15 border border-rose-500/30 rounded-xl px-3 py-2"></p>
+          <button type="submit" class="w-full py-2.5 rounded-full bg-gradient-to-r from-rose-500 to-amber-500 text-white font-extrabold text-sm shadow-lg hover:scale-[1.02] active:scale-95 transition-transform" data-i18n="authLoginBtn">Zaloguj się</button>
+        </form>
+
+        <!-- Register Form (Strictly zero initial progress) -->
+        <form id="registerForm" onsubmit="handleRegister(event)" class="hidden space-y-3.5">
+          <div>
+            <label class="block text-xs font-bold mb-1 opacity-80" data-i18n="labelDisplayName">Nazwa wyświetlana</label>
+            <input id="regDisplayNameInput" type="text" required class="w-full rounded-2xl bg-white/10 dark:bg-black/25 border border-white/15 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/60" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1 opacity-80" data-i18n="labelUsername">Nazwa użytkownika</label>
+            <input id="regUsernameInput" type="text" required autocomplete="username" class="w-full rounded-2xl bg-white/10 dark:bg-black/25 border border-white/15 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/60" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1 opacity-80" data-i18n="labelPassword">Hasło</label>
+            <input id="regPasswordInput" type="password" required minlength="3" autocomplete="new-password" class="w-full rounded-2xl bg-white/10 dark:bg-black/25 border border-white/15 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/60" />
+          </div>
+          <p id="registerErrorMsg" class="hidden text-xs font-bold text-rose-400 bg-rose-500/15 border border-rose-500/30 rounded-xl px-3 py-2"></p>
+          <button type="submit" class="w-full py-2.5 rounded-full bg-gradient-to-r from-rose-500 to-amber-500 text-white font-extrabold text-sm shadow-lg hover:scale-[1.02] active:scale-95 transition-transform" data-i18n="authRegisterBtn">Utwórz konto</button>
+        </form>
+      </div>
+
+      <!-- Logged-in Profile Card + 25 Achievements -->
+      <div id="profileCard" class="hidden space-y-6">
+        <div class="liquid-glass-strong rounded-3xl overflow-hidden">
+          <div id="profileBannerEl" class="h-28 sm:h-36 w-full bg-gradient-to-r from-rose-600 via-amber-500 to-sky-500 relative">
+            <img id="profileBannerImg" src="" alt="Banner" class="hidden w-full h-full object-cover" onerror="this.classList.add('hidden')" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+          </div>
+
+          <div class="px-5 sm:px-7 pb-6 -mt-12 sm:-mt-14 relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div class="flex flex-col sm:flex-row sm:items-end gap-4">
+              <div id="profileAvatarFrame" class="avatar-frame-tier avatar-frame-none w-24 h-24 sm:w-28 sm:h-28 rounded-3xl overflow-hidden border-4 bg-slate-800 flex items-center justify-center shrink-0"></div>
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h1 id="profileDisplayName" class="text-2xl sm:text-3xl font-black tracking-tight">Trener</h1>
+                  <span id="profileAdminBadge" class="hidden admin-rank-badge px-3 py-1 rounded-full text-xs font-black uppercase">🛡 ADMIN</span>
+                  <span id="profileVipBadge" class="hidden vip-gold-badge px-3 py-1 rounded-full text-xs font-black uppercase">★ V.I.P</span>
+                  <span id="profileStreakBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-amber-500/20 border border-amber-400/40 text-amber-300">🔥 0 dni passy</span>
+                  <span id="profileFrameTierBadge" class="px-3 py-1 rounded-full text-xs font-extrabold liquid-glass">Ramka: Brak</span>
+                </div>
+                <p id="profileHandleText" class="text-xs font-semibold opacity-70">@trainer</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="openEditProfileModal()" class="px-4 py-2 rounded-full liquid-glass hover:scale-105 active:scale-95 transition-transform text-xs font-extrabold" data-i18n="editProfileBtn">Edytuj profil</button>
+              <button type="button" onclick="handleLogout()" class="px-4 py-2 rounded-full bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-400 text-xs font-extrabold transition-colors" data-i18n="logoutBtn">Wyloguj</button>
+              <button type="button" onclick="requestDeleteOwnAccount()" class="px-4 py-2 rounded-full bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/40 text-rose-400 text-xs font-extrabold transition-colors" data-i18n="deleteOwnAccountBtn">Usuń konto</button>
+            </div>
+          </div>
+
+          <!-- Inline Confirmation Box for Deleting Own Account -->
+          <div id="deleteOwnAccountConfirmBox" class="hidden mx-5 sm:mx-7 mb-5 p-4 rounded-2xl bg-rose-950/50 border border-rose-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <span class="text-xs font-bold text-rose-200" data-i18n="deleteOwnAccountConfirmText">Czy na pewno chcesz trwale usunąć swoje konto? Wszystkie postępy, osiągnięcia i zapisane dane logowania zostaną usunięte.</span>
+            <div class="flex gap-2 shrink-0">
+              <button type="button" onclick="confirmDeleteOwnAccount()" class="px-3.5 py-1.5 rounded-full bg-rose-500 hover:bg-rose-600 text-white text-xs font-extrabold" data-i18n="confirmDeleteBtn">Potwierdź usunięcie</button>
+              <button type="button" onclick="cancelDeleteOwnAccount()" class="px-3.5 py-1.5 rounded-full liquid-glass text-xs font-bold" data-i18n="cancelBtn">Anuluj</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 px-5 sm:px-7 pb-6">
+            <div class="liquid-glass rounded-2xl p-3.5">
+              <div class="text-[11px] font-bold uppercase tracking-wider opacity-65" data-i18n="statStreak">Dni passy</div>
+              <div id="profileStreakStat" class="text-xl font-black text-amber-400 mt-1">0</div>
+            </div>
+            <div class="liquid-glass rounded-2xl p-3.5">
+              <div class="text-[11px] font-bold uppercase tracking-wider opacity-65" data-i18n="statWatched">Obejrzane odcinki</div>
+              <div id="profileWatchedStat" class="text-xl font-black text-rose-500 mt-1">0</div>
+            </div>
+            <div class="liquid-glass rounded-2xl p-3.5">
+              <div class="text-[11px] font-bold uppercase tracking-wider opacity-65" data-i18n="statWatchTime">Czas oglądania</div>
+              <div id="profileWatchTimeStat" class="text-xl font-black text-emerald-400 mt-1">0 min</div>
+            </div>
+            <div class="liquid-glass rounded-2xl p-3.5">
+              <div class="text-[11px] font-bold uppercase tracking-wider opacity-65" data-i18n="statAchievements">Osiągnięcia</div>
+              <div id="profileAchStat" class="text-xl font-black text-sky-400 mt-1">0 / 25</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 25 Achievements Hub -->
+        <div class="liquid-glass-strong rounded-3xl p-5 sm:p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-black tracking-tight" data-i18n="achievementsTitle">Osiągnięcia (25)</h2>
+              <p class="text-xs opacity-70" data-i18n="achievementsSubtitle">Zdobywaj odznaki za passę dni, styl profilu, oglądanie, społeczność i eksplorację.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="achCountBadge" class="px-3.5 py-1.5 rounded-full text-xs font-black bg-sky-500/20 border border-sky-400/40 text-sky-300">0 / 25</span>
+              <span id="achPercentBadge" class="px-3 py-1.5 rounded-full text-xs font-extrabold liquid-glass">0%</span>
+            </div>
+          </div>
+
+          <div class="w-full h-3 rounded-full bg-black/20 dark:bg-white/10 overflow-hidden p-0.5">
+            <div id="achProgressBar" class="h-full rounded-full bg-gradient-to-r from-rose-500 via-amber-400 to-emerald-400 transition-all duration-500" style="width: 0%;"></div>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5" id="achCategoryBar">
+            <button type="button" data-cat="all" onclick="setAchCategory('all')" class="ach-cat-btn px-3 py-1.5 rounded-full text-xs font-extrabold bg-rose-500 text-white" data-i18n="catAll">Wszystkie</button>
+            <button type="button" data-cat="streak" onclick="setAchCategory('streak')" class="ach-cat-btn px-3 py-1.5 rounded-full text-xs font-bold liquid-glass" data-i18n="catStreak">Passa</button>
+            <button type="button" data-cat="profile" onclick="setAchCategory('profile')" class="ach-cat-btn px-3 py-1.5 rounded-full text-xs font-bold liquid-glass" data-i18n="catProfile">Profil</button>
+            <button type="button" data-cat="watching" onclick="setAchCategory('watching')" class="ach-cat-btn px-3 py-1.5 rounded-full text-xs font-bold liquid-glass" data-i18n="catWatching">Oglądanie</button>
+            <button type="button" data-cat="community" onclick="setAchCategory('community')" class="ach-cat-btn px-3 py-1.5 rounded-full text-xs font-bold liquid-glass" data-i18n="catCommunity">Społeczność</button>
+            <button type="button" data-cat="exploration" onclick="setAchCategory('exploration')" class="ach-cat-btn px-3 py-1.5 rounded-full text-xs font-bold liquid-glass" data-i18n="catExploration">Eksploracja</button>
+          </div>
+
+          <div id="achievementsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- TAB 5: SETTINGS & ADMIN PANEL ---------- -->
+    <section id="tab-settings" class="tab-panel hidden space-y-6">
+      <div>
+        <h1 class="text-2xl font-black tracking-tight" data-i18n="settingsTitle">Ustawienia</h1>
+        <p class="text-xs sm:text-sm opacity-70" data-i18n="settingsSubtitle">Personalizuj język, motyw aplikacji, odtwarzanie oraz panel administracyjny.</p>
+      </div>
+
+      <div class="liquid-glass-strong rounded-3xl p-5 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between gap-4 py-2 border-b border-white/10">
+          <div>
+            <div class="text-sm font-extrabold" data-i18n="settingLangTitle">Język / Language</div>
+            <div class="text-xs opacity-70" data-i18n="settingLangDesc">Przełącz między językiem polskim i angielskim.</div>
+          </div>
+          <button type="button" onclick="toggleLanguage()" class="px-4 py-2 rounded-full liquid-glass font-extrabold text-xs hover:scale-105 active:scale-95 transition-transform">
+            <span id="settingsLangLabel">Polski (PL)</span>
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between gap-4 py-2 border-b border-white/10">
+          <div>
+            <div class="text-sm font-extrabold" data-i18n="settingThemeTitle">Motyw wizualny</div>
+            <div class="text-xs opacity-70" data-i18n="settingThemeDesc">Wybierz tryb ciemny lub jasny Liquid Glass.</div>
+          </div>
+          <button type="button" onclick="toggleTheme()" class="px-4 py-2 rounded-full liquid-glass font-extrabold text-xs hover:scale-105 active:scale-95 transition-transform">
+            <span id="settingsThemeLabel">Ciemny</span>
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between gap-4 py-2">
+          <div>
+            <div class="text-sm font-extrabold" data-i18n="settingAutoplayTitle">Autoodtwarzanie kolejnego odcinka</div>
+            <div class="text-xs opacity-70" data-i18n="settingAutoplayDesc">Automatycznie przechodź do następnego odcinka po zakończeniu.</div>
+          </div>
+          <button type="button" role="switch" aria-checked="false" id="autoplaySwitchBtn" onclick="toggleAutoplay()" class="toggle-track w-[52px] h-7 rounded-full p-1 bg-slate-600/60 border border-white/20 flex items-center shrink-0">
+            <span id="autoplayThumb" class="toggle-thumb w-5 h-5 rounded-full bg-white shadow"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Protected Admin Panel (No in-app code preview) -->
+      <div class="liquid-glass-strong rounded-3xl p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-400" data-i18n="adminBadge">Strefa chroniona</span>
+            <h2 class="text-xl font-black tracking-tight" data-i18n="adminTitle">Panel Administratora</h2>
+            <p class="text-xs opacity-70" data-i18n="adminSubtitle">Zarządzaj kontami, blokadami, resetem postępów oraz treściami.</p>
+          </div>
+          <button type="button" id="adminLockBtn" onclick="lockAdminPanel()" class="hidden px-4 py-2 rounded-full bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 text-xs font-extrabold transition-colors" data-i18n="adminLockBtn">Zablokuj panel</button>
+        </div>
+
+        <div id="adminLockedView" class="space-y-3 max-w-lg">
+          <label for="adminCodeInput" class="block text-xs font-bold opacity-80" data-i18n="adminPasswordLabel">Kod dostępu administratora</label>
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
+            <input id="adminCodeInput" type="password" placeholder="Wpisz hasło panelu..." data-i18n-placeholder="adminCodePlaceholder" onkeydown="if(event.key==='Enter'){event.preventDefault();unlockAdminPanel();}" class="w-full sm:flex-1 min-w-0 h-11 rounded-2xl bg-white/10 dark:bg-black/25 border border-white/15 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400/60" />
+            <button type="button" onclick="unlockAdminPanel()" class="w-full sm:w-auto h-11 px-6 rounded-full bg-gradient-to-r from-amber-500 to-rose-500 text-white font-extrabold text-xs sm:text-sm shadow-lg hover:scale-105 active:scale-95 transition-transform shrink-0 flex items-center justify-center whitespace-nowrap" data-i18n="adminUnlockBtn">Odblokuj</button>
+          </div>
+          <p id="adminErrorMsg" class="hidden text-xs font-bold text-rose-400 bg-rose-500/15 border border-rose-500/30 rounded-xl px-3 py-2"></p>
+        </div>
+
+        <div id="adminUnlockedView" class="hidden space-y-6 pt-2 border-t border-white/10">
+          <!-- Reset Progress -->
+          <div class="liquid-glass rounded-2xl p-4 sm:p-5 space-y-3">
+            <h3 class="text-sm font-black uppercase tracking-wider text-rose-400" data-i18n="adminResetSection">Resetowanie postępów</h3>
+            <p class="text-xs opacity-75" data-i18n="adminResetDesc">Zeruje obejrzane odcinki, czas oglądania i odblokowane osiągnięcia. Dane logowania, wygląd profilu i dni passy pozostają zachowane.</p>
+            <div class="flex flex-wrap gap-2.5">
+              <button type="button" onclick="adminRequestResetActiveProgress()" class="px-4 py-2 rounded-full bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-300 text-xs font-extrabold transition-colors" data-i18n="adminResetActiveBtn">Resetuj postępy aktywnego konta</button>
+              <button type="button" onclick="adminRequestResetAllProgress()" class="px-4 py-2 rounded-full bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 text-xs font-extrabold transition-colors" data-i18n="adminResetAllBtn">Resetuj postępy wszystkich kont</button>
+            </div>
+            <div id="adminResetConfirmBox" class="hidden p-3.5 rounded-2xl bg-rose-950/50 border border-rose-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <span id="adminResetConfirmText" class="text-xs font-bold text-rose-200"></span>
+              <div class="flex gap-2 shrink-0">
+                <button type="button" onclick="adminExecuteConfirmedReset()" class="px-3.5 py-1.5 rounded-full bg-rose-500 text-white text-xs font-extrabold" data-i18n="confirmBtn">Potwierdź</button>
+                <button type="button" onclick="adminCancelResetConfirm()" class="px-3.5 py-1.5 rounded-full liquid-glass text-xs font-bold" data-i18n="cancelBtn">Anuluj</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Accounts Management & Deletion -->
+          <!-- Dodaj sezon (Admin Only) -->
+          <div class="liquid-glass rounded-2xl p-4 sm:p-5 space-y-3">
+            <h3 class="text-sm font-black uppercase tracking-wider text-indigo-400" data-i18n="adminSeasonsSection">Dodaj sezon</h3>
+            <form onsubmit="adminAddSeason(event)" class="flex flex-col sm:flex-row gap-2.5">
+              <input id="adminNewSeasonInput" type="text" required placeholder="Wpisz nazwę sezonu (np. Sezon 4 · Sinnoh)..." data-i18n-placeholder="adminNewSeasonPlaceholder" class="flex-1 rounded-2xl bg-white/10 dark:bg-black/25 border border-white/15 px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400/60" />
+              <button type="submit" class="px-4 py-2 rounded-full bg-indigo-500 hover:bg-indigo-600 text-white font-extrabold text-xs shadow hover:scale-105 active:scale-95 transition-transform shrink-0" data-i18n="adminAddSeasonBtn">Zapisz sezon</button>
+            </form>
+            <div class="space-y-1.5 pt-1">
+              <div class="text-[11px] font-bold uppercase tracking-wider opacity-65" data-i18n="adminSavedSeasonsLabel">Zapisane sezony</div>
+              <div id="adminSeasonsList" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+
+          <!-- Add New Episode (Admin Only, Gallery Upload + Select strictly from saved seasons) -->
+          <form onsubmit="adminAddEpisode(event)" class="liquid-glass rounded-2xl p-4 sm:p-5 space-y-3">
+            <h3 class="text-sm font-black uppercase tracking-wider text-emerald-400" data-i18n="adminAddEpSection">Dodaj nowy odcinek</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input id="adminEpTitleInput" type="text" required placeholder="Tytuł odcinka" data-i18n-placeholder="adminEpTitlePlaceholder" class="rounded-2xl bg-white/10 dark:bg-black/25 border border-white/15 px-3.5 py-2 text-xs sm:text-sm" />
+              <select id="adminEpSeasonSelect" required class="w-full rounded-2xl bg-white/10 dark:bg-slate-900 border border-white/15 px-3.5 py-2 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-400/60"></select>
+              <input id="adminEpPokeIdInput" type="number" min="1" max="1025" value="6" class="rounded-2xl bg-white/10 dark:bg-black/25 border border-white/15 px-3.5 py-2 text-xs sm:text-sm" />
+            </div>
+            <p id="adminNoSeasonsWarning" class="hidden text-xs font-bold text-amber-300 bg-amber-500/15 border border-amber-400/35 rounded-xl px-3 py-2" data-i18n="adminNoSeasonsWarning">Najpierw zapisz przynajmniej jeden sezon powyżej, aby móc dodać odcinek.</p>
+            <input id="adminEpDescInput" type="text" required placeholder="Krótki opis odcinka..." data-i18n-placeholder="adminEpDescPlaceholder" class="w-full rounded-2xl bg-white/10 dark:bg-black/25 border border-white/15 px-3.5 py-2 text-xs sm:text-sm" />
+
+            <!-- Gallery Uploads (ONLY inside unlocked Admin Panel) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div class="rounded-2xl bg-black/15 dark:bg-white/5 border border-white/10 p-3 space-y-1.5">
+                <label class="block text-[11px] font-bold opacity-80" data-i18n="adminEpVideoLabel">Wideo z galerii (MP4/WebM, opcjonalnie)</label>
+                <input id="adminEpVideoInput" type="file" accept="video/*" onchange="handleAdminVideoSelect(event)" class="block w-full text-xs file:mr-2.5 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-[11px] file:font-extrabold file:bg-emerald-500 file:text-white cursor-pointer" />
+                <p id="adminEpVideoPreviewName" class="text-[11px] font-semibold text-emerald-300 truncate hidden"></p>
+              </div>
+              <div class="rounded-2xl bg-black/15 dark:bg-white/5 border border-white/10 p-3 space-y-1.5">
+                <label class="block text-[11px] font-bold opacity-80" data-i18n="adminEpCoverLabel">Okładka z galerii (obraz, opcjonalnie)</label>
+                <input id="adminEpCoverInput" type="file" accept="image/*" onchange="handleAdminCoverSelect(event)" class="block w-full text-xs file:mr-2.5 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-[11px] file:font-extrabold file:bg-sky-500 file:text-white cursor-pointer" />
+                <div id="adminEpCoverPreviewWrap" class="hidden flex items-center gap-2 pt-1">
+                  <img id="adminEpCoverPreviewImg" src="" alt="Preview" class="w-12 h-8 rounded-lg object-cover border border-white/20" />
+                  <span id="adminEpCoverPreviewName" class="text-[11px] font-semibold text-sky-300 truncate"></span>
+                </div>
+              </div>
+            </div>
+
+            <button id="adminAddEpSubmitBtn" type="submit" class="px-4 py-2 rounded-full bg-emerald-500 text-white font-extrabold text-xs shadow hover:scale-105 active:scale-95 transition-transform disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:scale-100" data-i18n="adminAddEpBtn">Dodaj odcinek</button>
+          </form>
+
+          <!-- Moderation Lists -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="liquid-glass rounded-2xl p-4 space-y-2.5">
+              <h3 class="text-xs font-black uppercase tracking-wider opacity-75" data-i18n="adminEpisodesModTitle">Moderacja odcinków</h3>
+              <div id="adminEpisodesModList" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+            </div>
+            <div class="liquid-glass rounded-2xl p-4 space-y-2.5">
+              <h3 class="text-xs font-black uppercase tracking-wider opacity-75" data-i18n="adminReviewsModTitle">Moderacja recenzji</h3>
+              <div id="adminReviewsModList" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 5-TAB LIQUID GLASS BOTTOM DOCK ==================== -->
+  <nav aria-label="Nawigacja główna" class="fixed bottom-3 sm:bottom-5 left-0 right-0 z-40 px-3 sm:px-6 pointer-events-none">
+    <div id="liquidDock" class="pointer-events-auto relative max-w-xl mx-auto liquid-dock rounded-full p-1.5 grid grid-cols-5 items-center">
+      <div id="dockIndicator" class="dock-indicator absolute top-1.5 bottom-1.5 left-1.5 rounded-full pointer-events-none"></div>
+
+      <button type="button" data-tab="home" onclick="switchTab('home')" class="dock-btn relative z-10 py-2 px-1 rounded-full flex flex-col items-center justify-center gap-0.5 transition-transform active:scale-90">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span class="text-[10px] font-extrabold tracking-tight" data-i18n="dockHome">Start</span>
+      </button>
+
+      <button type="button" data-tab="seasons" onclick="switchTab('seasons')" class="dock-btn relative z-10 py-2 px-1 rounded-full flex flex-col items-center justify-center gap-0.5 transition-transform active:scale-90">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M17 3v18"/><path d="M3 7.5h4"/><path d="M3 12h18"/><path d="M3 16.5h4"/><path d="M17 7.5h4"/><path d="M17 16.5h4"/></svg>
+        <span class="text-[10px] font-extrabold tracking-tight" data-i18n="dockSeasons">Sezony</span>
+      </button>
+
+      <button type="button" data-tab="reviews" onclick="switchTab('reviews')" class="dock-btn relative z-10 py-2 px-1 rounded-full flex flex-col items-center justify-center gap-0.5 transition-transform active:scale-90">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span class="text-[10px] font-extrabold tracking-tight" data-i18n="dockReviews">Opinie</span>
+      </button>
+
+      <button type="button" data-tab="account" onclick="switchTab('account')" class="dock-btn relative z-10 py-2 px-1 rounded-full flex flex-col items-center justify-center gap-0.5 transition-transform active:scale-90">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span class="text-[10px] font-extrabold tracking-tight" data-i18n="dockAccount">Konto</span>
+      </button>
+
+      <button type="button" data-tab="settings" onclick="switchTab('settings')" class="dock-btn relative z-10 py-2 px-1 rounded-full flex flex-col items-center justify-center gap-0.5 transition-transform active:scale-90">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span class="text-[10px] font-extrabold tracking-tight" data-i18n="dockSettings">Opcje</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== EPISODE PLAYER MODAL ==================== -->
+  <div id="playerModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
+    <div class="w-full max-w-3xl liquid-glass-strong rounded-3xl overflow-hidden text-white">
+      <div class="relative aspect-video bg-slate-950 flex flex-col justify-between p-4 sm:p-6">
+        <video id="playerVideoEl" controls playsinline class="hidden absolute inset-0 w-full h-full object-contain bg-black z-10"></video>
+        <img id="playerArtImg" src="" alt="Episode Artwork" onerror="this.src='https://placehold.co/1280x720/090d16/f8fafc?text=PokemonStream+Player'" class="absolute inset-0 w-full h-full object-contain opacity-45 pointer-events-none" />
+        <div id="playerGradientOverlay" class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/35 to-slate-950/60 pointer-events-none"></div>
+
+        <div class="relative z-20 flex items-center justify-between gap-2 pointer-events-none">
+          <span id="playerSeasonTag" class="px-3 py-1 rounded-full text-xs font-extrabold bg-rose-500/30 border border-rose-400/40 text-rose-200 pointer-events-auto">Sezon 1</span>
+          <button type="button" onclick="closePlayerModal()" class="w-9 h-9 rounded-full bg-black/60 hover:bg-black/80 flex items-center justify-center font-black pointer-events-auto">✕</button>
+        </div>
+
+        <div id="playerControlsOverlay" class="relative z-20 space-y-3">
+          <div>
+            <h3 id="playerEpTitle" class="text-xl sm:text-2xl font-black">Tytuł odcinka</h3>
+            <p id="playerEpDesc" class="text-xs sm:text-sm text-slate-200/80 mt-1">Opis odcinka</p>
+          </div>
+          <div id="playerSimProgressWrap" class="space-y-1.5">
+            <div class="w-full h-2 rounded-full bg-white/20 overflow-hidden">
+              <div id="playerProgressFill" class="h-full bg-gradient-to-r from-rose-500 to-amber-400 transition-all duration-300" style="width: 0%;"></div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] font-bold text-slate-300">
+              <span id="playerStatusText">Gotowy</span>
+              <span id="playerDurationText">22 min</span>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5 pt-1">
+            <button type="button" id="playerPlayPauseBtn" onclick="togglePlayerPlayback()" class="px-5 py-2 rounded-full bg-gradient-to-r from-rose-500 to-amber-500 text-white font-extrabold text-xs sm:text-sm shadow-lg">▶ Odtwórz</button>
+            <button type="button" onclick="completeCurrentEpisodeNow()" class="px-4 py-2 rounded-full bg-emerald-500/25 hover:bg-emerald-500/35 border border-emerald-400/40 text-emerald-200 font-extrabold text-xs sm:text-sm">✓ Oznacz jako obejrzany</button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <!-- Lista zapisanych sezonów -->
-  <div id="adminSeasonsList" class="flex flex-wrap gap-2 pt-1"></div>
-</form>
+  <!-- ==================== EDIT PROFILE MODAL ==================== -->
+  <div id="editProfileModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
+    <div class="w-full max-w-lg liquid-glass-strong rounded-3xl p-5 sm:p-6 space-y-4 max-h-[90dvh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <h3 class="text-lg font-black" data-i18n="editProfileTitle">Edytuj profil trenera</h3>
+          <span id="modalAdminBadge" class="hidden admin-rank-badge px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase">🛡 ADMIN</span>
+          <span id="modalVipBadge" class="hidden vip-gold-badge px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase">★ V.I.P</span>
+        </div>
+        <button type="button" onclick="closeEditProfileModal()" class="w-8 h-8 rounded-full liquid-glass flex items-center justify-center font-bold">✕</button>
+      </div>
 
-<!-- Dodawanie odcinka (wybór wyłącznie z zapisanych sezonów + galeria) -->
-<form onsubmit="adminAddEpisode(event)" class="liquid-glass rounded-2xl p-4 sm:p-5 space-y-3">
-  <h3 class="text-sm font-black uppercase tracking-wider text-emerald-400">Dodaj nowy odcinek</h3>
+      <div>
+        <label class="block text-xs font-bold mb-1 opacity-80" data-i18n="labelDisplayName">Nazwa wyświetlana</label>
+        <input id="editNameInput" type="text" class="w-full rounded-2xl bg-white/10 dark:bg-black/25 border border-white/15 px-4 py-2 text-sm" />
+      </div>
 
-  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-    <input
-      id="adminEpTitleInput"
-      type="text"
-      required
-      placeholder="Tytuł odcinka"
-      class="rounded-2xl bg-white/10 dark:bg-black/25 border border-white/15 px-3.5 py-2 text-xs sm:text-sm"
-    />
-    <select
-      id="adminEpSeasonSelect"
-      required
-      class="rounded-2xl bg-white/10 dark:bg-slate-900 border border-white/15 px-3.5 py-2 text-xs sm:text-sm"
-    ></select>
-    <input
-      id="adminEpPokeIdInput"
-      type="number"
-      min="1"
-      max="1025"
-      value="6"
-      class="rounded-2xl bg-white/10 dark:bg-black/25 border border-white/15 px-3.5 py-2 text-xs sm:text-sm"
-    />
+      <div class="space-y-2">
+        <label class="block text-xs font-bold mb-1 opacity-80" data-i18n="presetAvatarsLabel">Awatary Pokémon (Pikachu, Charizard, Gengar)</label>
+        <div class="grid grid-cols-3 gap-2.5">
+          <button type="button" data-preset="preset:pikachu" onclick="selectPresetAvatar('preset:pikachu')" class="preset-avatar-btn liquid-glass rounded-2xl p-2.5 flex flex-col items-center gap-1.5 border-2 border-transparent">
+            <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png" alt="Pikachu" class="w-14 h-14 object-contain" />
+            <span class="text-xs font-extrabold">Pikachu</span>
+          </button>
+          <button type="button" data-preset="preset:charizard" onclick="selectPresetAvatar('preset:charizard')" class="preset-avatar-btn liquid-glass rounded-2xl p-2.5 flex flex-col items-center gap-1.5 border-2 border-transparent">
+            <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/6.png" alt="Charizard" class="w-14 h-14 object-contain" />
+            <span class="text-xs font-extrabold">Charizard</span>
+          </button>
+          <button type="button" data-preset="preset:gengar" onclick="selectPresetAvatar('preset:gengar')" class="preset-avatar-btn liquid-glass rounded-2xl p-2.5 flex flex-col items-center gap-1.5 border-2 border-transparent">
+            <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/94.png" alt="Gengar" class="w-14 h-14 object-contain" />
+            <span class="text-xs font-extrabold">Gengar</span>
+          </button>
+        </div>
+
+        <div id="master25AvatarsGrid" class="grid grid-cols-3 gap-2.5 pt-1">
+          <button type="button" id="presetBtn-mewtwo" data-preset="preset:mewtwo" data-requires-25="true" onclick="selectPresetAvatar('preset:mewtwo')" class="preset-avatar-btn relative liquid-glass rounded-2xl p-2.5 flex flex-col items-center gap-1.5 border-2 border-transparent opacity-55 cursor-not-allowed">
+            <span class="preset-lock-badge absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full text-[10px] font-black bg-amber-500/25 border border-amber-400/40 text-amber-300">🔒 25</span>
+            <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/150.png" alt="Mewtwo" class="w-14 h-14 object-contain" />
+            <span class="text-xs font-extrabold" data-i18n="avatarMewtwo">Metwo</span>
+          </button>
+          <button type="button" id="presetBtn-squirtle" data-preset="preset:squirtle" data-requires-25="true" onclick="selectPresetAvatar('preset:squirtle')" class="preset-avatar-btn relative liquid-glass rounded-2xl p-2.5 flex flex-col items-center gap-1.5 border-2 border-transparent opacity-55 cursor-not-allowed">
+            <span class="preset-lock-badge absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full text-[10px] font-black bg-amber-500/25 border border-amber-400/40 text-amber-300">🔒 25</span>
+            <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/7.png" alt="Squirtle" class="w-14 h-14 object-contain" />
+            <span class="text-xs font-extrabold" data-i18n="avatarSquirtle">Squirtle</span>
+          </button>
+          <button type="button" id="presetBtn-charmander" data-preset="preset:charmander" data-requires-25="true" onclick="selectPresetAvatar('preset:charmander')" class="preset-avatar-btn relative liquid-glass rounded-2xl p-2.5 flex flex-col items-center gap-1.5 border-2 border-transparent opacity-55 cursor-not-allowed">
+            <span class="preset-lock-badge absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full text-[10px] font-black bg-amber-500/25 border border-amber-400/40 text-amber-300">🔒 25</span>
+            <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/4.png" alt="Charmander" class="w-14 h-14 object-contain" />
+            <span class="text-xs font-extrabold" data-i18n="avatarCharmander">Charmander</span>
+          </button>
+        </div>
+        <p id="master25AvatarHint" class="text-[11px] opacity-70" data-i18n="master25AvatarHint">Metwo, Squirtle i Charmander odblokowują się po zdobyciu wszystkich 25 osiągnięć.</p>
+      </div>
+
+      <div class="space-y-1.5">
+        <label class="block text-xs font-bold mb-1 opacity-80" data-i18n="customAvatarLabel">Własny awatar (plik graficzny)</label>
+        <input type="file" accept="image/*" onchange="handleCustomAvatarUpload(event)" class="block w-full text-xs file:mr-3 file:py-2 file:px-3.5 file:rounded-full file:border-0 file:text-xs file:font-extrabold file:bg-rose-500 file:text-white" />
+      </div>
+
+      <div class="space-y-1.5">
+        <label class="block text-xs font-bold mb-1 opacity-80" data-i18n="bannerUrlLabel">Link do banera (opcjonalnie)</label>
+        <input id="editBannerUrlInput" type="url" placeholder="https://..." class="w-full rounded-2xl bg-white/10 dark:bg-black/25 border border-white/15 px-4 py-2 text-sm" />
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeEditProfileModal()" class="px-4 py-2 rounded-full liquid-glass text-xs font-bold" data-i18n="cancelBtn">Anuluj</button>
+        <button type="button" onclick="saveProfileChanges()" class="px-5 py-2 rounded-full bg-gradient-to-r from-rose-500 to-amber-500 text-white text-xs font-extrabold shadow" data-i18n="saveBtn">Zapisz zmiany</button>
+      </div>
+    </div>
   </div>
 
-  <input
-    id="adminEpDescInput"
-    type="text"
-    required
-    placeholder="Krótki opis odcinka..."
-    class="w-full rounded-2xl bg-white/10 dark:bg-black/25 border border-white/15 px-3.5 py-2 text-xs sm:text-sm"
-  />
+  <!-- Toast Banner -->
+  <div id="toastBanner" class="hidden fixed top-20 right-3 sm:right-6 z-50 max-w-xs liquid-glass-strong rounded-2xl px-4 py-3 text-xs font-extrabold shadow-2xl border border-amber-400/40"></div>
 
-  <!-- Wgrywanie wideo i okładki z galerii -->
-  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-    <label class="block text-xs font-bold opacity-85">
-      Plik wideo z galerii
-      <input
-        id="adminEpVideoInput"
-        type="file"
-        accept="video/*"
-        onchange="handleAdminVideoSelect(event)"
-        class="mt-1 block w-full text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-extrabold file:bg-emerald-500 file:text-white"
-      />
-    </label>
-    <label class="block text-xs font-bold opacity-85">
-      Okładka z galerii (opcjonalnie)
-      <input
-        id="adminEpCoverInput"
-        type="file"
-        accept="image/*"
-        onchange="handleAdminCoverSelect(event)"
-        class="mt-1 block w-full text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-extrabold file:bg-sky-500 file:text-white"
-      />
-    </label>
-  </div>
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    const ADMIN_ACCESS_CODE = 'PokemonStre@m.1942';
 
-  <button
-    id="adminAddEpSubmitBtn"
-    type="submit"
-    class="px-4 py-2 rounded-full bg-emerald-500 text-white font-extrabold text-xs shadow hover:scale-105 active:scale-95 transition-transform"
-  >
-    Dodaj odcinek
-  </button>
-</form>
+    const PRESET_AVATARS = {
+      'preset:pikachu': { label: 'Pikachu', url: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png' },
+      'preset:charizard': { label: 'Charizard', url: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/6.png' },
+      'preset:gengar': { label: 'Gengar', url: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/94.png' },
+      'preset:mewtwo': { label: 'Metwo', url: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/150.png', requires25: true },
+      'preset:squirtle': { label: 'Squirtle', url: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/7.png', requires25: true },
+      'preset:charmander': { label: 'Charmander', url: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/4.png', requires25: true }
+    };
+
+    const DEFAULT_PROFILE = { name: 'Trener Pokémon', avatar: 'preset:pikachu', banner: '' };
+
+    const INITIAL_SEASONS = [
+      { id: '1', name: 'Sezon 1 · Kanto' },
+      { id: '2', name: 'Sezon 2 · Wyspy Pomarańczowe' },
+      { id: '3', name: 'Sezon 3 · Johto' }
+    ];
+
+    const INITIAL_EPISODES = [
+      { id: 'ep-101', season: '1', epNum: 1, pokeId: 25, duration: 22, titlePl: 'Pokémon, wybieram cię!', titleEn: 'Pokémon, I Choose You!', descPl: 'Ash zasypia w dniu swoich dziesiątych urodzin i spotyka upartego Pikachu.', descEn: 'Ash oversleeps on his tenth birthday and meets a stubborn Pikachu.' },
+      { id: 'ep-102', season: '1', epNum: 2, pokeId: 21, duration: 22, titlePl: 'Pogotowie Pokémon', titleEn: 'Pokémon Emergency!', descPl: 'Ucieczka przed stadem Spearow prowadzi do Centrum Pokémon i spotkań z Misty.', descEn: 'Fleeing a flock of Spearow leads to the Pokémon Center and meeting Misty.' },
+      { id: 'ep-103', season: '1', epNum: 5, pokeId: 95, duration: 22, titlePl: 'Starcie w Marmurowym Grodzie', titleEn: 'Showdown in Pewter City!', descPl: 'Pierwsza walka o odznakę przeciwko Brockowi i jego potężnemu Onixowi.', descEn: 'First gym battle against Brock and his powerful Onix.' },
+      { id: 'ep-201', season: '2', epNum: 1, pokeId: 131, duration: 22, titlePl: 'Szalona przygoda na Wyspach Pomarańczowych', titleEn: 'A Scare in the Air!', descPl: 'Nowy archipelag, świeże wyzwania i przyjaźń z Laprasem.', descEn: 'A new archipelago, fresh challenges, and friendship with Lapras.' },
+      { id: 'ep-202', season: '2', epNum: 14, pokeId: 143, duration: 22, titlePl: 'Zbudzić śpiącego Snorlaxa', titleEn: 'Snorlax Snowcone!', descPl: 'Wielki Snorlax blokuje szlak i wymaga sprytnej taktyki.', descEn: 'A massive Snorlax blocks the route and calls for clever tactics.' },
+      { id: 'ep-301', season: '3', epNum: 1, pokeId: 152, duration: 22, titlePl: 'Rozpoczęcie podróży po Johto', titleEn: 'Don’t Touch That ’dile!', descPl: 'Nowy region Johto, Chikorita, Cyndaquil i Totodile w akcji.', descEn: 'The Johto region begins with Chikorita, Cyndaquil, and Totodile in action.' }
+    ];
+
+    const INITIAL_REVIEWS = [
+      {
+        id: 'rev-1',
+        author: 'Misty',
+        avatar: 'preset:charizard',
+        rating: 5,
+        title: 'Klasyka, do której chce się wracać!',
+        body: 'Pierwsze odcinki w Kanto i relacja Asha z Pikachu mają niesamowity klimat.',
+        replies: [{ id: 'rep-1', author: 'Brock', text: 'Zgadzam się, odznaka w Marmurowym Grodzie to klasyk.' }]
+      }
+    ];
+
+    const ACHIEVEMENTS_25 = [
+      { id: 'first_spark', cat: 'streak', icon: '🔥', titlePl: 'Pierwsza iskra', titleEn: 'First Spark', descPl: 'Osiągnij 1 dzień passy.', descEn: 'Reach a 1-day streak.', progress: (m) => ({ current: Math.min(m.streak, 1), target: 1 }), check: (m) => m.streak >= 1 },
+      { id: 'three_day_streak', cat: 'streak', icon: '⚡', titlePl: '3 dni passy', titleEn: '3-Day Streak', descPl: 'Utrzymaj passę przez 3 dni.', descEn: 'Maintain a 3-day streak.', progress: (m) => ({ current: Math.min(m.streak, 3), target: 3 }), check: (m) => m.streak >= 3 },
+      { id: 'five_day_streak', cat: 'streak', icon: '💥', titlePl: '5 dni passy', titleEn: '5-Day Streak', descPl: 'Utrzymaj passę przez 5 dni.', descEn: 'Maintain a 5-day streak.', progress: (m) => ({ current: Math.min(m.streak, 5), target: 5 }), check: (m) => m.streak >= 5 },
+      { id: 'seven_day_streak', cat: 'streak', icon: '🌟', titlePl: 'Tydzień passy', titleEn: '7-Day Streak', descPl: 'Utrzymaj passę przez 7 dni.', descEn: 'Maintain a 7-day streak.', progress: (m) => ({ current: Math.min(m.streak, 7), target: 7 }), check: (m) => m.streak >= 7 },
+      { id: 'two_week_streak', cat: 'streak', icon: '🏅', titlePl: 'Dwutygodniowa passa', titleEn: '14-Day Streak', descPl: 'Utrzymaj passę przez 14 dni.', descEn: 'Maintain a 14-day streak.', progress: (m) => ({ current: Math.min(m.streak, 14), target: 14 }), check: (m) => m.streak >= 14 },
+      { id: 'thirty_day_streak', cat: 'streak', icon: '👑', titlePl: 'Mistrz passy (30 dni)', titleEn: '30-Day Streak Master', descPl: 'Utrzymaj passę przez 30 dni.', descEn: 'Maintain a 30-day streak.', progress: (m) => ({ current: Math.min(m.streak, 30), target: 30 }), check: (m) => m.streak >= 30 },
+      { id: 'avatar_changed', cat: 'profile', icon: '🎭', titlePl: 'Nowy wizerunek', titleEn: 'Fresh Look', descPl: 'Zmień awatar swojego profilu.', descEn: 'Change your profile avatar.', progress: (m) => ({ current: m.flags.avatar_changed ? 1 : 0, target: 1 }), check: (m) => Boolean(m.flags.avatar_changed) },
+      { id: 'pikachu_style', cat: 'profile', icon: '⚡', titlePl: 'Styl Pikachu', titleEn: 'Pikachu Style', descPl: 'Wybierz awatar Pikachu.', descEn: 'Select the Pikachu avatar preset.', progress: (m) => ({ current: m.flags.pikachu_style ? 1 : 0, target: 1 }), check: (m) => Boolean(m.flags.pikachu_style) },
+      { id: 'charizard_flame', cat: 'profile', icon: '🔥', titlePl: 'Ogień Charizarda', titleEn: 'Charizard Flame', descPl: 'Wybierz awatar Charizarda.', descEn: 'Select the Charizard avatar preset.', progress: (m) => ({ current: m.flags.charizard_flame ? 1 : 0, target: 1 }), check: (m) => Boolean(m.flags.charizard_flame) },
+      { id: 'gengar_shadow', cat: 'profile', icon: '👻', titlePl: 'Cień Gengara', titleEn: 'Gengar Shadow', descPl: 'Wybierz awatar Gengara.', descEn: 'Select the Gengar avatar preset.', progress: (m) => ({ current: m.flags.gengar_shadow ? 1 : 0, target: 1 }), check: (m) => Boolean(m.flags.gengar_shadow) },
+      { id: 'banner_master', cat: 'profile', icon: '🖼️', titlePl: 'Architekt tła', titleEn: 'Banner Architect', descPl: 'Zmień baner lub okładkę profilu.', descEn: 'Change your profile banner or cover.', progress: (m) => ({ current: m.flags.banner_master ? 1 : 0, target: 1 }), check: (m) => Boolean(m.flags.banner_master) },
+      { id: 'trainer_identity', cat: 'profile', icon: '🪪', titlePl: 'Tożsamość trenera', titleEn: 'Trainer Identity', descPl: 'Zaktualizuj swoją nazwę wyświetlaną.', descEn: 'Update your display name.', progress: (m) => ({ current: m.flags.trainer_identity ? 1 : 0, target: 1 }), check: (m) => Boolean(m.flags.trainer_identity) },
+      { id: 'first_episode', cat: 'watching', icon: '▶️', titlePl: 'Pierwszy odcinek', titleEn: 'First Episode', descPl: 'Obejrzyj 1 odcinek.', descEn: 'Watch 1 episode.', progress: (m) => ({ current: Math.min(m.watchedCount, 1), target: 1 }), check: (m) => m.watchedCount >= 1 },
+      { id: 'five_episodes', cat: 'watching', icon: '🎬', titlePl: 'Początkujący widz', titleEn: 'Rookie Viewer', descPl: 'Obejrzyj 5 odcinków.', descEn: 'Watch 5 episodes.', progress: (m) => ({ current: Math.min(m.watchedCount, 5), target: 5 }), check: (m) => m.watchedCount >= 5 },
+      { id: 'ten_episodes', cat: 'watching', icon: '🏃', titlePl: 'Maratończyk Kanto', titleEn: 'Kanto Marathoner', descPl: 'Obejrzyj 10 odcinków.', descEn: 'Watch 10 episodes.', progress: (m) => ({ current: Math.min(m.watchedCount, 10), target: 10 }), check: (m) => m.watchedCount >= 10 },
+      { id: 'twenty_episodes', cat: 'watching', icon: '🏆', titlePl: 'Weteran ekranu', titleEn: 'Screen Veteran', descPl: 'Obejrzyj 20 odcinków.', descEn: 'Watch 20 episodes.', progress: (m) => ({ current: Math.min(m.watchedCount, 20), target: 20 }), check: (m) => m.watchedCount >= 20 },
+      { id: 'season_complete', cat: 'watching', icon: '🎖️', titlePl: 'Mistrz sezonu', titleEn: 'Season Champion', descPl: 'Ukończ wszystkie odcinki w dowolnym sezonie.', descEn: 'Complete all episodes in any season.', progress: (m) => ({ current: m.completedSeasons.length > 0 ? 1 : 0, target: 1 }), check: (m) => m.completedSeasons.length >= 1 },
+      { id: 'watch_hour', cat: 'watching', icon: '⏱️', titlePl: 'Godzina z Pokémon', titleEn: 'One Hour with Pokémon', descPl: 'Zgromadź co najmniej 60 minut oglądania.', descEn: 'Accumulate at least 60 watch minutes.', progress: (m) => ({ current: Math.min(m.totalWatchMinutes, 60), target: 60 }), check: (m) => m.totalWatchMinutes >= 60 },
+      { id: 'first_review', cat: 'community', icon: '💬', titlePl: 'Pierwsza opinia', titleEn: 'First Review', descPl: 'Opublikuj 1 recenzję.', descEn: 'Post 1 review.', progress: (m) => ({ current: Math.min(m.reviewsCount, 1), target: 1 }), check: (m) => m.reviewsCount >= 1 },
+      { id: 'three_reviews', cat: 'community', icon: '📝', titlePl: 'Aktywny recenzent', titleEn: 'Active Reviewer', descPl: 'Opublikuj 3 recenzje.', descEn: 'Post 3 reviews.', progress: (m) => ({ current: Math.min(m.reviewsCount, 3), target: 3 }), check: (m) => m.reviewsCount >= 3 },
+      { id: 'five_star_critic', cat: 'community', icon: '⭐', titlePl: 'Krytyk 5 gwiazdek', titleEn: '5-Star Critic', descPl: 'Wystaw recenzję ocenioną na 5 gwiazdek.', descEn: 'Leave a 5-star review.', progress: (m) => ({ current: m.flags.five_star_critic ? 1 : 0, target: 1 }), check: (m) => Boolean(m.flags.five_star_critic) },
+      { id: 'thread_conversationalist', cat: 'community', icon: '↩️', titlePl: 'Głos w dyskusji', titleEn: 'Thread Conversationalist', descPl: 'Dodaj odpowiedź w wątku recenzji.', descEn: 'Post a reply in a review thread.', progress: (m) => ({ current: Math.min(m.repliesCount, 1), target: 1 }), check: (m) => m.repliesCount >= 1 },
+      { id: 'tab_explorer', cat: 'exploration', icon: '🧭', titlePl: 'Odkrywca interfejsu', titleEn: 'UI Explorer', descPl: 'Odwiedź wszystkie 5 zakładek.', descEn: 'Visit all 5 tabs.', progress: (m) => ({ current: Math.min(m.visitedTabs.length, 5), target: 5 }), check: (m) => m.visitedTabs.length >= 5 },
+      { id: 'season_filter_pro', cat: 'exploration', icon: '🎯', titlePl: 'Znawca sezonów', titleEn: 'Season Filter Pro', descPl: 'Przefiltruj odcinki według sezonu.', descEn: 'Filter episodes by season.', progress: (m) => ({ current: m.flags.season_filter_pro ? 1 : 0, target: 1 }), check: (m) => Boolean(m.flags.season_filter_pro) },
+      { id: 'admin_key_holder', cat: 'exploration', icon: '🔐', titlePl: 'Strażnik panelu', titleEn: 'Panel Guardian', descPl: 'Odblokuj Panel Administratora kodem dostępu.', descEn: 'Unlock the Admin Panel with the access code.', progress: (m) => ({ current: m.flags.admin_key_holder ? 1 : 0, target: 1 }), check: (m) => Boolean(m.flags.admin_key_holder) }
+    ];
+
+    const i18n = {
+      pl: {
+        topSearchPlaceholder: 'Szukaj odcinka...',
+        heroBadge: 'Kolekcja Serialowa HD',
+        heroTitle: 'Wyrusz w podróż z Ashem i Pikachu',
+        heroSubtitle: 'Oglądaj kultowe odcinki z regionów Kanto, Wysp Pomarańczowych i Johto, śledź swoje postępy, zdobywaj 25 osiągnięć i dyskutuj ze społecznością.',
+        heroPlayBtn: 'Oglądaj teraz',
+        heroSeasonsBtn: 'Przeglądaj sezony',
+        statWatched: 'Obejrzane odcinki',
+        statStreak: 'Dni passy',
+        statAchievements: 'Osiągnięcia',
+        statRating: 'Średnia ocen',
+        statWatchTime: 'Czas oglądania',
+        homeTrendingTitle: 'Polecane odcinki',
+        seeAll: 'Zobacz wszystkie →',
+        seasonsTitle: 'Sezony i odcinki',
+        seasonsSubtitle: 'Wybierz region i kliknij odcinek, aby rozpocząć odtwarzanie.',
+        seasonAll: 'Wszystkie',
+        reviewsBadge: 'Społeczność',
+        reviewsTitle: 'Recenzje i dyskusje',
+        filterAll: 'Wszystkie',
+        addReviewHeading: 'Dodaj nową recenzję',
+        reviewTitlePlaceholder: 'Tytuł recenzji...',
+        reviewBodyPlaceholder: 'Podziel się wrażeniami z odcinków...',
+        publishReviewBtn: 'Opublikuj opinię',
+        authWelcomeTitle: 'Konto Trenera',
+        authWelcomeSubtitle: 'Zaloguj się lub utwórz nowe konto, aby zapisywać postępy i 25 osiągnięć.',
+        authTabLogin: 'Logowanie',
+        authTabRegister: 'Rejestracja',
+        savedAccountsLabel: 'Zapisane konta',
+        rememberMeLabel: 'Zapamiętaj mnie',
+        savedAccountRemovedToast: 'Usunięto zapisane konto z listy.',
+        labelUsername: 'Nazwa użytkownika',
+        labelPassword: 'Hasło',
+        labelDisplayName: 'Nazwa wyświetlana',
+        authLoginBtn: 'Zaloguj się',
+        authRegisterBtn: 'Utwórz konto',
+        accountNotFound: 'Konto nie istnieje',
+        invalidPassword: 'Nieprawidłowe hasło.',
+        accountBlockedLogin: 'Konto zostało zablokowane przez administratora',
+        usernameTaken: 'Taka nazwa użytkownika już istnieje.',
+        editProfileBtn: 'Edytuj profil',
+        logoutBtn: 'Wyloguj',
+        deleteOwnAccountBtn: 'Usuń konto',
+        deleteOwnAccountConfirmText: 'Czy na pewno chcesz trwale usunąć swoje konto? Wszystkie postępy, osiągnięcia i zapisane dane logowania zostaną usunięte.',
+        confirmDeleteBtn: 'Potwierdź usunięcie',
+        accountDeletedToast: 'Twoje konto zostało usunięte.',
+        editProfileTitle: 'Edytuj profil trenera',
+        presetAvatarsLabel: 'Awatary Pokémon (Pikachu, Charizard, Gengar)',
+        avatarMewtwo: 'Metwo',
+        avatarSquirtle: 'Squirtle',
+        avatarCharmander: 'Charmander',
+        master25AvatarHint: 'Metwo, Squirtle i Charmander odblokowują się po zdobyciu wszystkich 25 osiągnięć.',
+        avatarLocked25Toast: (c) => `🔒 Zablokowane (masz ${c} / 25 osiągnięć). Zdobądź wszystkie 25, aby ustawić ten awatar!`,
+        customAvatarLabel: 'Własny awatar (plik graficzny)',
+        bannerUrlLabel: 'Link do banera (opcjonalnie)',
+        cancelBtn: 'Anuluj',
+        saveBtn: 'Zapisz zmiany',
+        confirmBtn: 'Potwierdź',
+        profileSaved: 'Zapisano zmiany profilu!',
+        achievementsTitle: 'Osiągnięcia (25)',
+        achievementsSubtitle: 'Zdobywaj odznaki za passę dni, styl profilu, oglądanie, społeczność i eksplorację.',
+        catAll: 'Wszystkie',
+        catStreak: 'Passa',
+        catProfile: 'Profil',
+        catWatching: 'Oglądanie',
+        catCommunity: 'Społeczność',
+        catExploration: 'Eksploracja',
+        settingsTitle: 'Ustawienia',
+        settingsSubtitle: 'Personalizuj język, motyw aplikacji, odtwarzanie oraz panel administracyjny.',
+        settingLangTitle: 'Język / Language',
+        settingLangDesc: 'Przełącz między językiem polskim i angielskim.',
+        settingThemeTitle: 'Motyw wizualny',
+        settingThemeDesc: 'Wybierz tryb ciemny lub jasny Liquid Glass.',
+        settingAutoplayTitle: 'Autoodtwarzanie kolejnego odcinka',
+        settingAutoplayDesc: 'Automatycznie przechodź do następnego odcinka po zakończeniu.',
+        adminBadge: 'Strefa chroniona',
+        adminTitle: 'Panel Administratora',
+        adminSubtitle: 'Zarządzaj kontami, blokadami, resetem postępów oraz treściami.',
+        adminLockBtn: 'Zablokuj panel',
+        adminPasswordLabel: 'Kod dostępu administratora',
+        adminCodePlaceholder: 'Wpisz hasło panelu...',
+        adminUnlockBtn: 'Odblokuj',
+        adminInvalidCode: 'Nieprawidłowy kod panelu administratora.',
+        adminUnlockedToast: 'Panel administratora odblokowany!',
+        adminResetSection: 'Resetowanie postępów',
+        adminResetDesc: 'Zeruje obejrzane odcinki, czas oglądania i odblokowane osiągnięcia. Dane logowania, wygląd profilu i dni passy pozostają zachowane.',
+        adminResetActiveBtn: 'Resetuj postępy aktywnego konta',
+        adminResetAllBtn: 'Resetuj postępy wszystkich kont',
+        adminResetActiveConfirm: 'Czy na pewno zresetować postępy aktywnego konta?',
+        adminResetAllConfirm: 'Czy na pewno zresetować postępy wszystkich kont?',
+        adminResetDoneToast: 'Postępy zostały zresetowane.',
+        adminAccountsSection: 'Konta użytkowników i blokowanie',
+        adminDeleteAllAccountsBtn: 'Usuń wszystkie konta',
+        adminDeleteUserBtn: 'Usuń',
+        adminDeleteSingleConfirm: (n) => `Czy na pewno trwale usunąć konto: ${n}?`,
+        adminDeleteAllConfirm: 'Czy na pewno trwale usunąć WSZYSTKIE konta użytkowników?',
+        adminUserDeletedToast: (n) => `Usunięto konto: ${n}`,
+        adminAllUsersDeletedToast: 'Usunięto wszystkie konta użytkowników.',
+        adminAccountSearchPlaceholder: 'Szukaj konta...',
+        adminGrantRankBtn: 'Nadaj ADMIN',
+        adminRevokeRankBtn: 'Zabierz ADMIN',
+        adminRankGrantedToast: (n) => `Nadano rangę ADMIN kontu: ${n}`,
+        adminRankRevokedToast: (n) => `Odebrano rangę ADMIN kontu: ${n}`,
+        adminAchUnlockSection: 'Odblokowywanie osiągnięć użytkownikom',
+        adminAchUnlockDesc: 'Wybierz konto, aby odblokować pojedyncze osiągnięcia lub przyznać wszystkie 25 osiągnięć naraz.',
+        adminUnlockAll25Btn: 'Odblokuj wszystkie 25',
+        adminUnlockSingleBtn: 'Odblokuj',
+        adminSeasonsSection: 'Dodaj sezon',
+        adminNewSeasonPlaceholder: 'Wpisz nazwę sezonu (np. Sezon 4 · Sinnoh)...',
+        adminAddSeasonBtn: 'Zapisz sezon',
+        adminSavedSeasonsLabel: 'Zapisane sezony',
+        adminNoSeasonsWarning: 'Najpierw zapisz przynajmniej jeden sezon powyżej, aby móc dodać odcinek.',
+        adminNoSeasonsOption: '— Brak zapisanych sezonów —',
+        adminSeasonAddedToast: (n) => `Zapisano sezon: ${n}`,
+        adminSeasonDeletedToast: (n) => `Usunięto sezon: ${n}`,
+        adminAddEpSection: 'Dodaj nowy odcinek',
+        adminEpTitlePlaceholder: 'Tytuł odcinka',
+        adminEpDescPlaceholder: 'Krótki opis odcinka...',
+        adminEpVideoLabel: 'Wideo z galerii (MP4/WebM, opcjonalnie)',
+        adminEpCoverLabel: 'Okładka z galerii (obraz, opcjonalnie)',
+        adminAddEpBtn: 'Dodaj odcinek',
+        adminEpisodesModTitle: 'Moderacja odcinków',
+        adminReviewsModTitle: 'Moderacja recenzji',
+        adminUserBlockedToast: (n) => `Zablokowano konto: ${n}`,
+        adminUserUnblockedToast: (n) => `Odblokowano konto: ${n}`,
+        authForcedLogoutBlockedToast: 'Twoje konto zostało zablokowane przez administratora.',
+        dockHome: 'Start',
+        dockSeasons: 'Sezony',
+        dockReviews: 'Opinie',
+        dockAccount: 'Konto',
+        dockSettings: 'Opcje',
+        unlockedBadge: 'Odblokowano',
+        lockedBadge: 'Zablokowane',
+        frameTierLabel: (t) => `Ramka: ${t}`,
+        frameTierNone: 'Brak',
+        frameTierBronze: 'Brązowa',
+        frameTierSilver: 'Srebrna',
+        frameTierGold: 'Złota',
+        frameTierDiamond: 'Diamentowa',
+        frameTierRadiant: 'Świecąca',
+        streakUnit: (d) => `${d} ${d === 1 ? 'dzień' : 'dni'} passy`,
+        watchedTag: 'Obejrzano',
+        replyPlaceholder: 'Napisz odpowiedź...',
+        replyBtn: 'Odpowiedz'
+      },
+      en: {
+        topSearchPlaceholder: 'Search episode...',
+        heroBadge: 'HD Series Collection',
+        heroTitle: 'Set Out With Ash & Pikachu',
+        heroSubtitle: 'Watch classic episodes from Kanto, Orange Islands, and Johto, track progress, unlock 25 achievements, and join community discussions.',
+        heroPlayBtn: 'Watch Now',
+        heroSeasonsBtn: 'Browse Seasons',
+        statWatched: 'Watched Episodes',
+        statStreak: 'Day Streak',
+        statAchievements: 'Achievements',
+        statRating: 'Avg Rating',
+        statWatchTime: 'Watch Time',
+        homeTrendingTitle: 'Featured Episodes',
+        seeAll: 'See all →',
+        seasonsTitle: 'Seasons & Episodes',
+        seasonsSubtitle: 'Pick a region and click an episode to start playing.',
+        seasonAll: 'All',
+        reviewsBadge: 'Community',
+        reviewsTitle: 'Reviews & Discussions',
+        filterAll: 'All',
+        addReviewHeading: 'Write a New Review',
+        reviewTitlePlaceholder: 'Review title...',
+        reviewBodyPlaceholder: 'Share your thoughts on the episodes...',
+        publishReviewBtn: 'Publish Review',
+        authWelcomeTitle: 'Trainer Account',
+        authWelcomeSubtitle: 'Sign in or create a new account to save progress and 25 achievements.',
+        authTabLogin: 'Sign In',
+        authTabRegister: 'Register',
+        savedAccountsLabel: 'Saved Accounts',
+        rememberMeLabel: 'Remember me',
+        savedAccountRemovedToast: 'Removed saved account from list.',
+        labelUsername: 'Username',
+        labelPassword: 'Password',
+        labelDisplayName: 'Display Name',
+        authLoginBtn: 'Sign In',
+        authRegisterBtn: 'Create Account',
+        accountNotFound: 'Account does not exist',
+        invalidPassword: 'Incorrect password.',
+        accountBlockedLogin: 'This account has been blocked by an administrator',
+        usernameTaken: 'That username is already taken.',
+        editProfileBtn: 'Edit Profile',
+        logoutBtn: 'Sign Out',
+        deleteOwnAccountBtn: 'Delete Account',
+        deleteOwnAccountConfirmText: 'Are you sure you want to permanently delete your account? All progress, achievements, and saved login data will be removed.',
+        confirmDeleteBtn: 'Confirm Deletion',
+        accountDeletedToast: 'Your account has been deleted.',
+        editProfileTitle: 'Edit Trainer Profile',
+        presetAvatarsLabel: 'Pokémon Avatars (Pikachu, Charizard, Gengar)',
+        avatarMewtwo: 'Mewtwo',
+        avatarSquirtle: 'Squirtle',
+        avatarCharmander: 'Charmander',
+        master25AvatarHint: 'Mewtwo, Squirtle, and Charmander unlock once all 25 achievements are earned.',
+        avatarLocked25Toast: (c) => `🔒 Locked (${c} / 25 achievements). Unlock all 25 to set this avatar!`,
+        customAvatarLabel: 'Custom Avatar (image file)',
+        bannerUrlLabel: 'Banner URL (optional)',
+        cancelBtn: 'Cancel',
+        saveBtn: 'Save Changes',
+        confirmBtn: 'Confirm',
+        profileSaved: 'Profile updated!',
+        achievementsTitle: 'Achievements (25)',
+        achievementsSubtitle: 'Unlock badges for streaks, profile style, watching, community, and exploration.',
+        catAll: 'All',
+        catStreak: 'Streak',
+        catProfile: 'Profile',
+        catWatching: 'Watching',
+        catCommunity: 'Community',
+        catExploration: 'Exploration',
+        settingsTitle: 'Settings',
+        settingsSubtitle: 'Customize language, theme, playback, and the admin panel.',
+        settingLangTitle: 'Language / Język',
+        settingLangDesc: 'Switch between Polish and English.',
+        settingThemeTitle: 'Visual Theme',
+        settingThemeDesc: 'Choose Dark or Light Liquid Glass mode.',
+        settingAutoplayTitle: 'Autoplay Next Episode',
+        settingAutoplayDesc: 'Automatically play the next episode when finished.',
+        adminBadge: 'Protected Zone',
+        adminTitle: 'Administrator Panel',
+        adminSubtitle: 'Manage accounts, blocks, progress resets, and content.',
+        adminLockBtn: 'Lock Panel',
+        adminPasswordLabel: 'Administrator Access Code',
+        adminCodePlaceholder: 'Enter admin code...',
+        adminUnlockBtn: 'Unlock',
+        adminInvalidCode: 'Invalid administrator access code.',
+        adminUnlockedToast: 'Administrator panel unlocked!',
+        adminResetSection: 'Progress Reset',
+        adminResetDesc: 'Clears watched episodes, watch time, and unlocked achievements. Login credentials, profile setup, and streak days remain intact.',
+        adminResetActiveBtn: 'Reset Active Account Progress',
+        adminResetAllBtn: 'Reset All Accounts Progress',
+        adminResetActiveConfirm: 'Are you sure you want to reset the active account’s progress?',
+        adminResetAllConfirm: 'Are you sure you want to reset progress across all accounts?',
+        adminResetDoneToast: 'Progress has been reset.',
+        adminAccountsSection: 'User Accounts & Blocking',
+        adminDeleteAllAccountsBtn: 'Delete All Accounts',
+        adminDeleteUserBtn: 'Delete',
+        adminDeleteSingleConfirm: (n) => `Are you sure you want to permanently delete account: ${n}?`,
+        adminDeleteAllConfirm: 'Are you sure you want to permanently delete ALL user accounts?',
+        adminUserDeletedToast: (n) => `Deleted account: ${n}`,
+        adminAllUsersDeletedToast: 'Deleted all user accounts.',
+        adminAccountSearchPlaceholder: 'Search account...',
+        adminGrantRankBtn: 'Grant ADMIN',
+        adminRevokeRankBtn: 'Revoke ADMIN',
+        adminRankGrantedToast: (n) => `Granted ADMIN rank to: ${n}`,
+        adminRankRevokedToast: (n) => `Revoked ADMIN rank from: ${n}`,
+        adminAchUnlockSection: 'Unlock Achievements for Users',
+        adminAchUnlockDesc: 'Select an account to unlock individual achievements or grant all 25 achievements at once.',
+        adminUnlockAll25Btn: 'Unlock All 25',
+        adminUnlockSingleBtn: 'Unlock',
+        adminSeasonsSection: 'Add Season',
+        adminNewSeasonPlaceholder: 'Type season name (e.g. Season 4 · Sinnoh)...',
+        adminAddSeasonBtn: 'Save Season',
+        adminSavedSeasonsLabel: 'Saved Seasons',
+        adminNoSeasonsWarning: 'Save at least one season above first before adding an episode.',
+        adminNoSeasonsOption: '— No saved seasons —',
+        adminSeasonAddedToast: (n) => `Saved season: ${n}`,
+        adminSeasonDeletedToast: (n) => `Deleted season: ${n}`,
+        adminAddEpSection: 'Add New Episode',
+        adminEpTitlePlaceholder: 'Episode title',
+        adminEpDescPlaceholder: 'Short episode description...',
+        adminEpVideoLabel: 'Video from gallery (MP4/WebM, optional)',
+        adminEpCoverLabel: 'Cover image from gallery (optional)',
+        adminAddEpBtn: 'Add Episode',
+        adminEpisodesModTitle: 'Episode Moderation',
+        adminReviewsModTitle: 'Review Moderation',
+        adminUserBlockedToast: (n) => `Blocked account: ${n}`,
+        adminUserUnblockedToast: (n) => `Unblocked account: ${n}`,
+        authForcedLogoutBlockedToast: 'Your account has been blocked by an administrator.',
+        dockHome: 'Home',
+        dockSeasons: 'Seasons',
+        dockReviews: 'Reviews',
+        dockAccount: 'Account',
+        dockSettings: 'Settings',
+        unlockedBadge: 'Unlocked',
+        lockedBadge: 'Locked',
+        frameTierLabel: (t) => `Frame: ${t}`,
+        frameTierNone: 'None',
+        frameTierBronze: 'Bronze',
+        frameTierSilver: 'Silver',
+        frameTierGold: 'Gold',
+        frameTierDiamond: 'Diamond',
+        frameTierRadiant: 'Glowing',
+        streakUnit: (d) => `${d} ${d === 1 ? 'day' : 'days'} streak`,
+        watchedTag: 'Watched',
+        replyPlaceholder: 'Write a reply...',
+        replyBtn: 'Reply'
+      }
+    };
+
+    // ---------- STORAGE & STATE ----------
+    function readJsonStorage(k, fb) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch (_) { return fb; } }
+    function writeJsonStorage(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }
+    function normalizeUsername(u) { return String(u || '').trim().toLowerCase(); }
+    function getTodayDateString() { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`; }
+    function getYesterdayDateString() { const y = new Date(Date.now() - 86400000); return `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, '0')}-${String(y.getDate()).padStart(2, '0')}`; }
+
+    let currentLang = localStorage.getItem('ps_lang') === 'en' ? 'en' : 'pl';
+    let currentTheme = localStorage.getItem('ps_theme') === 'light' ? 'light' : 'dark';
+    let autoplayEnabled = localStorage.getItem('ps_autoplay') === 'true';
+
+    let users = readJsonStorage('ps_users', []);
+    if (!Array.isArray(users) || users.length === 0) {
+      users = [{ username: 'ash', displayName: 'Ash Ketchum', password: 'pikachu', avatar: 'preset:pikachu', banner: '', rank: 'TRAINER', hasAdminRank: false, isBlocked: false, createdAt: new Date().toISOString(), streakDays: 3, lastActiveDate: getTodayDateString(), watchedEpisodes: ['ep-101'], achievements: {}, progress: { watchedCount: 1, completedSeasons: [], lastWatchedEpisodeId: 'ep-101', totalWatchMinutes: 22 } }];
+      writeJsonStorage('ps_users', users);
+    }
+
+    let savedCredentials = readJsonStorage('ps_saved_credentials', []);
+    if (!Array.isArray(savedCredentials)) savedCredentials = [];
+
+    let currentUser = localStorage.getItem('ps_current_user') || null;
+    let profile = readJsonStorage('ps_profile', { ...DEFAULT_PROFILE });
+    let seasons = readJsonStorage('ps_seasons', INITIAL_SEASONS);
+    if (!Array.isArray(seasons) || seasons.length === 0) { seasons = [...INITIAL_SEASONS]; writeJsonStorage('ps_seasons', seasons); }
+    let episodes = readJsonStorage('ps_episodes', INITIAL_EPISODES);
+    if (!Array.isArray(episodes) || episodes.length === 0) { episodes = [...INITIAL_EPISODES]; writeJsonStorage('ps_episodes', episodes); }
+    let reviews = readJsonStorage('ps_reviews', INITIAL_REVIEWS);
+    if (!Array.isArray(reviews)) reviews = [...INITIAL_REVIEWS];
+
+    // In-memory gallery video blob URLs for uploaded episodes in the current session
+    const sessionVideoObjectUrls = {};
+    let adminDraftVideoFile = null;
+    let adminDraftCoverDataUrl = '';
+
+    let activeTab = 'home';
+    let visitedTabs = new Set(['home']);
+    let seasonFilter = 'all';
+    let reviewRatingFilter = 'all';
+    let draftReviewRating = 5;
+    let achCategoryFilter = 'all';
+    let authMode = 'login';
+    let adminUnlocked = false;
+    let pendingResetScope = null;
+    let pendingDeleteAccountAction = null;
+    let quickSearchQuery = '';
+    let draftAvatar = profile.avatar || 'preset:pikachu';
+    let activePlayerEpisodeId = null;
+    let playerTimer = null;
+    let playerPercent = 0;
+
+    function getActiveUserObj() {
+      if (!currentUser) return null;
+      const u = users.find(x => normalizeUsername(x.username) === normalizeUsername(currentUser));
+      if (u) ensureUserSchema(u);
+      return u || null;
+    }
+
+    function ensureUserSchema(u) {
+      if (!Array.isArray(u.watchedEpisodes)) u.watchedEpisodes = [];
+      if (typeof u.streakDays !== 'number') u.streakDays = 0;
+      if (u.lastActiveDate === undefined) u.lastActiveDate = null;
+      if (!u.achievements || typeof u.achievements !== 'object') u.achievements = {};
+      if (!u.progress || typeof u.progress !== 'object') u.progress = { watchedCount: u.watchedEpisodes.length, completedSeasons: [], lastWatchedEpisodeId: u.watchedEpisodes[u.watchedEpisodes.length - 1] || null, totalWatchMinutes: u.watchedEpisodes.length * 22 };
+      const ga = u.hasAdminRank === true || String(u.rank || '').toUpperCase() === 'ADMIN';
+      u.hasAdminRank = ga; u.rank = ga ? 'ADMIN' : 'TRAINER';
+      if (typeof u.isBlocked !== 'boolean') u.isBlocked = false;
+    }
+
+    function userHasAdminRank(u) { if (!u) return false; ensureUserSchema(u); return u.hasAdminRank === true || String(u.rank || '').toUpperCase() === 'ADMIN'; }
+
+    function syncUserProgressMetrics(u) {
+      ensureUserSchema(u);
+      const ws = new Set(u.watchedEpisodes);
+      const cs = seasons.map(s => String(s.id)).filter(sid => {
+        const se = episodes.filter(e => String(e.season) === sid);
+        return se.length > 0 && se.every(e => ws.has(e.id));
+      });
+      const tm = u.watchedEpisodes.reduce((sum, id) => { const ep = episodes.find(i => i.id === id); return sum + (ep ? Number(ep.duration || 22) : 22); }, 0);
+      u.progress = { watchedCount: u.watchedEpisodes.length, completedSeasons: cs, lastWatchedEpisodeId: u.watchedEpisodes[u.watchedEpisodes.length - 1] || null, totalWatchMinutes: tm };
+    }
+
+    function refreshUserStreak(u, inc) {
+      ensureUserSchema(u);
+      const t = getTodayDateString(), y = getYesterdayDateString();
+      if (!u.lastActiveDate) { if (inc) { u.streakDays = Math.max(u.streakDays || 0, 1); u.lastActiveDate = t; } return; }
+      if (u.lastActiveDate === t) { if (u.streakDays < 1 && inc) u.streakDays = 1; return; }
+      if (u.lastActiveDate === y) { if (inc) { u.streakDays = (u.streakDays || 0) + 1; u.lastActiveDate = t; } }
+      else { if (inc) { u.streakDays = 1; u.lastActiveDate = t; } else { u.streakDays = 0; } }
+    }
+
+    function getAchievementMetrics() {
+      const u = getActiveUserObj();
+      const authorLabel = u ? (u.displayName || u.username) : (profile.name || 'Trener');
+      const rCount = reviews.filter(r => normalizeUsername(r.author) === normalizeUsername(authorLabel)).length;
+      const repCount = reviews.reduce((acc, r) => acc + (Array.isArray(r.replies) ? r.replies.filter(rep => normalizeUsername(rep.author) === normalizeUsername(authorLabel)).length : 0), 0);
+      if (!u) return { loggedIn: false, streak: 0, watchedCount: 0, completedSeasons: [], totalWatchMinutes: 0, reviewsCount: rCount, repliesCount: repCount, visitedTabs: Array.from(visitedTabs), flags: {} };
+      syncUserProgressMetrics(u);
+      return { loggedIn: true, streak: u.streakDays || 0, watchedCount: u.progress.watchedCount || 0, completedSeasons: u.progress.completedSeasons || [], totalWatchMinutes: u.progress.totalWatchMinutes || 0, reviewsCount: rCount, repliesCount: repCount, visitedTabs: Array.from(visitedTabs), flags: u.achievements || {} };
+    }
+
+    function getUnlockedAchievementsCount() { const m = getAchievementMetrics(); return ACHIEVEMENTS_25.filter(a => Boolean(m.flags[a.id])).length; }
+    function hasUnlockedVipRank() { return getUnlockedAchievementsCount() >= ACHIEVEMENTS_25.length; }
+
+    function syncVipRankDisplay(uc) {
+      const isVip = Number(uc) >= ACHIEVEMENTS_25.length;
+      ['topBarVipBadge', 'profileVipBadge', 'modalVipBadge'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle('hidden', !isVip); });
+      const isAdmin = userHasAdminRank(getActiveUserObj());
+      ['topBarAdminBadge', 'profileAdminBadge', 'modalAdminBadge'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle('hidden', !isAdmin); });
+    }
+
+    function updateStatsDisplays() {
+      const m = getAchievementMetrics();
+      const uc = ACHIEVEMENTS_25.filter(a => Boolean(m.flags[a.id])).length;
+      const avg = reviews.length > 0 ? (reviews.reduce((s, r) => s + Number(r.rating || 5), 0) / reviews.length).toFixed(1) : '5.0';
+      document.getElementById('homeWatchedCount').textContent = String(m.watchedCount);
+      document.getElementById('homeStreakCount').textContent = String(m.streak);
+      document.getElementById('homeAchCount').textContent = `${uc} / ${ACHIEVEMENTS_25.length}`;
+      document.getElementById('homeAvgRating').textContent = `★ ${avg}`;
+      document.getElementById('profileStreakBadge').textContent = `🔥 ${i18n[currentLang].streakUnit(m.streak)}`;
+      document.getElementById('profileStreakStat').textContent = String(m.streak);
+      document.getElementById('profileWatchedStat').textContent = String(m.watchedCount);
+      document.getElementById('profileWatchTimeStat').textContent = `${m.totalWatchMinutes} min`;
+      document.getElementById('profileAchStat').textContent = `${uc} / ${ACHIEVEMENTS_25.length}`;
+      applyAchievementFrameToProfile(uc);
+      syncVipRankDisplay(uc);
+    }
+
+    function evaluateAchievements(notifyNew = true) {
+      const u = getActiveUserObj();
+      if (!u) { updateStatsDisplays(); return; }
+      ensureUserSchema(u);
+      const m = getAchievementMetrics();
+      const newly = [];
+      ACHIEVEMENTS_25.forEach(a => {
+        if (!u.achievements[a.id] && a.check(m)) { u.achievements[a.id] = true; newly.push(a); }
+      });
+      if (newly.length > 0) {
+        writeJsonStorage('ps_users', users);
+        if (notifyNew) showToast(`🏆 ${currentLang === 'pl' ? newly[0].titlePl : newly[0].titleEn}`);
+      }
+      renderAchievements();
+      updateStatsDisplays();
+    }
+
+    // ---------- THEME & LANGUAGE ----------
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', currentTheme === 'dark');
+      localStorage.setItem('ps_theme', currentTheme);
+      const btn = document.getElementById('topThemeBtn');
+      if (btn) btn.innerHTML = currentTheme === 'dark' ? '<svg class="w-4 h-4 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>' : '<svg class="w-4 h-4 text-slate-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+      const lbl = document.getElementById('settingsThemeLabel');
+      if (lbl) lbl.textContent = currentTheme === 'dark' ? (currentLang === 'pl' ? 'Ciemny' : 'Dark') : (currentLang === 'pl' ? 'Jasny' : 'Light');
+    }
+
+    function toggleTheme() { currentTheme = currentTheme === 'dark' ? 'light' : 'dark'; applyTheme(); }
+
+    function applyLanguage() {
+      document.documentElement.lang = currentLang;
+      localStorage.setItem('ps_lang', currentLang);
+      const dict = i18n[currentLang];
+      document.querySelectorAll('[data-i18n]').forEach(el => { const k = el.getAttribute('data-i18n'); if (dict[k]) el.textContent = dict[k]; });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { const k = el.getAttribute('data-i18n-placeholder'); if (dict[k]) el.placeholder = dict[k]; });
+      document.getElementById('topLangBtn').textContent = currentLang.toUpperCase();
+      document.getElementById('settingsLangLabel').textContent = currentLang === 'pl' ? 'Polski (PL)' : 'English (EN)';
+      applyTheme(); syncProfileUI(); renderSeasonFilterBar(); renderEpisodes(); renderReviews(); renderAchievements(); renderSavedCredentials();
+      if (adminUnlocked) renderAdminPanel();
+    }
+
+    function toggleLanguage() { currentLang = currentLang === 'pl' ? 'en' : 'pl'; applyLanguage(); }
+    function toggleAutoplay() { autoplayEnabled = !autoplayEnabled; localStorage.setItem('ps_autoplay', String(autoplayEnabled)); syncAutoplaySwitchUI(); }
+    function syncAutoplaySwitchUI() {
+      const btn = document.getElementById('autoplaySwitchBtn'), th = document.getElementById('autoplayThumb');
+      if (!btn || !th) return;
+      btn.setAttribute('aria-checked', String(autoplayEnabled));
+      btn.classList.toggle('bg-emerald-500', autoplayEnabled);
+      btn.classList.toggle('bg-slate-600/60', !autoplayEnabled);
+      th.style.transform = autoplayEnabled ? 'translateX(24px)' : 'translateX(0px)';
+    }
+
+    // ---------- NAVIGATION DOCK ----------
+    const TAB_ORDER = ['home', 'seasons', 'reviews', 'account', 'settings'];
+    function switchTab(tabName) {
+      if (!TAB_ORDER.includes(tabName)) return;
+      activeTab = tabName; visitedTabs.add(tabName);
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== `tab-${tabName}`));
+      positionDockIndicator(tabName);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (tabName === 'account') syncAuthUI();
+      if (tabName === 'reviews') renderReviews();
+      if (tabName === 'seasons' || tabName === 'home') { renderSeasonFilterBar(); renderEpisodes(); }
+      if (tabName === 'settings') updateAdminLockUI();
+      evaluateAchievements(true);
+    }
+
+    function positionDockIndicator(tabName) {
+      const ind = document.getElementById('dockIndicator'), btn = document.querySelector(`.dock-btn[data-tab="${tabName}"]`);
+      if (!ind || !btn) return;
+      ind.style.width = `${btn.offsetWidth}px`;
+      ind.style.transform = `translateX(${btn.offsetLeft - 6}px)`;
+      document.querySelectorAll('.dock-btn').forEach(b => { const a = b.getAttribute('data-tab') === tabName; b.classList.toggle('text-rose-500', a); b.classList.toggle('scale-105', a); });
+    }
+
+    function initDockDragPhysics() {
+      const dock = document.getElementById('liquidDock'), ind = document.getElementById('dockIndicator');
+      let dragging = false, startX = 0, currentX = 0;
+      const onStart = (x) => { dragging = true; startX = x; currentX = x; ind.style.transition = 'none'; };
+      const onMove = (x) => { if (!dragging) return; currentX = x; const b = document.querySelector(`.dock-btn[data-tab="${activeTab}"]`); if (b) ind.style.transform = `translateX(${Math.max(-12, Math.min(dock.clientWidth - b.offsetWidth, (b.offsetLeft - 6) + (currentX - startX)))}px)`; };
+      const onEnd = () => { if (!dragging) return; dragging = false; ind.style.transition = ''; const d = currentX - startX, i = TAB_ORDER.indexOf(activeTab); if (d > 48 && i < TAB_ORDER.length - 1) switchTab(TAB_ORDER[i + 1]); else if (d < -48 && i > 0) switchTab(TAB_ORDER[i - 1]); else positionDockIndicator(activeTab); };
+      dock.addEventListener('touchstart', e => onStart(e.touches[0].clientX), { passive: true });
+      dock.addEventListener('touchmove', e => onMove(e.touches[0].clientX), { passive: true });
+      dock.addEventListener('touchend', onEnd);
+      dock.addEventListener('mousedown', e => onStart(e.clientX));
+      window.addEventListener('mousemove', e => onMove(e.clientX));
+      window.addEventListener('mouseup', onEnd);
+      window.addEventListener('resize', () => positionDockIndicator(activeTab));
+    }
+
+    // ---------- EPISODES, DYNAMIC SEASONS & PLAYER ----------
+    function findOrCreateSeasonByInput(rawInput) {
+      const cleaned = String(rawInput || '').trim();
+      if (!cleaned) return seasons[0] || { id: '1', name: 'Sezon 1 · Kanto' };
+      const existing = seasons.find(s =>
+        String(s.id).toLowerCase() === cleaned.toLowerCase() ||
+        String(s.name).toLowerCase() === cleaned.toLowerCase()
+      );
+      if (existing) return existing;
+      const newSeason = { id: 's-' + Date.now().toString(36), name: cleaned };
+      seasons.push(newSeason);
+      writeJsonStorage('ps_seasons', seasons);
+      renderSeasonFilterBar();
+      return newSeason;
+    }
+
+    function getSeasonDisplayName(seasonId) {
+      const found = seasons.find(s => String(s.id) === String(seasonId));
+      return found ? found.name : `${currentLang === 'pl' ? 'Sezon' : 'Season'} ${seasonId}`;
+    }
+
+    function renderSeasonFilterBar() {
+      const bar = document.getElementById('seasonFilterBar');
+      if (!bar) return;
+      const allBtn = `<button type="button" data-season="all" onclick="setSeasonFilter('all')" class="season-pill px-3.5 py-1.5 rounded-full text-xs ${seasonFilter === 'all' ? 'font-extrabold bg-rose-500 text-white shadow' : 'font-bold liquid-glass'}">${i18n[currentLang].seasonAll}</button>`;
+      const dynamicBtns = seasons.map(s => {
+        const isSel = String(seasonFilter) === String(s.id);
+        return `<button type="button" data-season="${escapeHtml(s.id)}" onclick="setSeasonFilter('${escapeHtml(s.id)}')" class="season-pill px-3.5 py-1.5 rounded-full text-xs ${isSel ? 'font-extrabold bg-rose-500 text-white shadow' : 'font-bold liquid-glass'}">${escapeHtml(s.name)}</button>`;
+      }).join('');
+      bar.innerHTML = allBtn + dynamicBtns;
+    }
+
+    function setSeasonFilter(val) {
+      seasonFilter = val;
+      renderSeasonFilterBar();
+      const u = getActiveUserObj(); if (u) { u.achievements.season_filter_pro = true; writeJsonStorage('ps_users', users); }
+      renderEpisodes(); evaluateAchievements(true);
+    }
+
+    function handleQuickSearch(v) { quickSearchQuery = (v || '').trim().toLowerCase(); renderEpisodes(); }
+    function getArtworkUrl(id) { return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${Number(id) || 25}.png`; }
+
+    function createEpisodeCardHTML(ep) {
+      const u = getActiveUserObj(), watched = u ? (u.watchedEpisodes || []).includes(ep.id) : false;
+      const title = currentLang === 'pl' ? ep.titlePl : ep.titleEn, desc = currentLang === 'pl' ? ep.descPl : ep.descEn;
+      const thumbSrc = ep.coverImage || getArtworkUrl(ep.pokeId);
+      const isCustomCover = Boolean(ep.coverImage);
+      const hasVideo = Boolean(ep.videoUrl || sessionVideoObjectUrls[ep.id]);
+      return `<article onclick="openEpisodePlayer('${ep.id}')" class="group cursor-pointer liquid-glass rounded-2xl overflow-hidden hover:-translate-y-1 transition-all duration-200 flex flex-col"><div class="relative aspect-video w-full bg-slate-900/80 overflow-hidden"><img src="${thumbSrc}" alt="${escapeHtml(title)}" loading="lazy" onerror="this.src='https://placehold.co/640x360/0f172a/f8fafc?text=PokemonStream'" class="w-full h-full ${isCustomCover ? 'object-cover' : 'object-contain p-3'} group-hover:scale-105 transition-transform duration-300" /><span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-black/60 text-white max-w-[65%] truncate">${escapeHtml(getSeasonDisplayName(ep.season))} · E${ep.epNum}</span>${watched ? `<span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/90 text-white">✓ ${i18n[currentLang].watchedTag}</span>` : ''}${hasVideo ? `<span class="absolute bottom-2.5 left-2.5 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-rose-500/85 text-white">🎬 HD</span>` : ''}<span class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-md text-[10px] font-bold bg-black/65 text-slate-200">${ep.duration || 22} min</span></div><div class="p-3.5 flex-1 flex flex-col justify-between gap-2"><div><h3 class="font-extrabold text-sm leading-snug line-clamp-1 group-hover:text-rose-400 transition-colors">${escapeHtml(title)}</h3><p class="text-xs opacity-70 line-clamp-2 mt-1">${escapeHtml(desc)}</p></div></div></article>`;
+    }
+
+    function renderEpisodes() {
+      const f = episodes.filter(ep => !quickSearchQuery || `${ep.titlePl} ${ep.titleEn} ${ep.descPl} ${ep.descEn} ${getSeasonDisplayName(ep.season)} e${ep.epNum}`.toLowerCase().includes(quickSearchQuery));
+      document.getElementById('homeEpisodesGrid').innerHTML = f.slice(0, 3).map(createEpisodeCardHTML).join('');
+      document.getElementById('seasonsEpisodesGrid').innerHTML = f.filter(ep => seasonFilter === 'all' || String(ep.season) === String(seasonFilter)).map(createEpisodeCardHTML).join('');
+      updateStatsDisplays();
+    }
+
+    function playFeaturedEpisode() { if (episodes.length > 0) openEpisodePlayer(episodes[0].id); }
+
+    function openEpisodePlayer(epId) {
+      const ep = episodes.find(i => i.id === epId); if (!ep) return;
+      activePlayerEpisodeId = ep.id; playerPercent = 0;
+      document.getElementById('playerSeasonTag').textContent = `${getSeasonDisplayName(ep.season)} · E${ep.epNum}`;
+      document.getElementById('playerEpTitle').textContent = currentLang === 'pl' ? ep.titlePl : ep.titleEn;
+      document.getElementById('playerEpDesc').textContent = currentLang === 'pl' ? ep.descPl : ep.descEn;
+      document.getElementById('playerArtImg').src = ep.coverImage || getArtworkUrl(ep.pokeId);
+      document.getElementById('playerDurationText').textContent = `${ep.duration || 22} min`;
+      document.getElementById('playerProgressFill').style.width = '0%';
+
+      const videoEl = document.getElementById('playerVideoEl');
+      const simWrap = document.getElementById('playerSimProgressWrap');
+      const playPauseBtn = document.getElementById('playerPlayPauseBtn');
+      const artImg = document.getElementById('playerArtImg');
+      const gradOverlay = document.getElementById('playerGradientOverlay');
+      const controlsOverlay = document.getElementById('playerControlsOverlay');
+
+      const resolvedVideoUrl = sessionVideoObjectUrls[ep.id] || ep.videoUrl || '';
+      if (resolvedVideoUrl && videoEl) {
+        stopPlayerSimulation();
+        videoEl.src = resolvedVideoUrl;
+        videoEl.classList.remove('hidden');
+        if (artImg) artImg.classList.add('hidden');
+        if (gradOverlay) gradOverlay.classList.add('hidden');
+        if (simWrap) simWrap.classList.add('hidden');
+        if (playPauseBtn) playPauseBtn.classList.add('hidden');
+        if (controlsOverlay) controlsOverlay.classList.add('hidden');
+        videoEl.onended = () => completeCurrentEpisodeNow();
+        videoEl.play().catch(() => {});
+      } else {
+        if (videoEl) { videoEl.pause(); videoEl.removeAttribute('src'); videoEl.classList.add('hidden'); }
+        if (artImg) artImg.classList.remove('hidden');
+        if (gradOverlay) gradOverlay.classList.remove('hidden');
+        if (simWrap) simWrap.classList.remove('hidden');
+        if (playPauseBtn) playPauseBtn.classList.remove('hidden');
+        if (controlsOverlay) controlsOverlay.classList.remove('hidden');
+        startPlayerSimulation();
+      }
+      document.getElementById('playerModal').classList.remove('hidden');
+    }
+
+    function closePlayerModal() {
+      stopPlayerSimulation();
+      const videoEl = document.getElementById('playerVideoEl');
+      if (videoEl) { videoEl.pause(); videoEl.removeAttribute('src'); videoEl.classList.add('hidden'); }
+      activePlayerEpisodeId = null;
+      document.getElementById('playerModal').classList.add('hidden');
+    }
+
+    function stopPlayerSimulation() { if (playerTimer) { clearInterval(playerTimer); playerTimer = null; } }
+
+    function startPlayerSimulation() {
+      stopPlayerSimulation();
+      document.getElementById('playerPlayPauseBtn').textContent = currentLang === 'pl' ? '⏸ Pauza' : '⏸ Pause';
+      document.getElementById('playerStatusText').textContent = currentLang === 'pl' ? 'Odtwarzanie...' : 'Playing...';
+      playerTimer = setInterval(() => {
+        playerPercent += 25;
+        document.getElementById('playerProgressFill').style.width = `${Math.min(100, playerPercent)}%`;
+        if (playerPercent >= 100) { stopPlayerSimulation(); completeCurrentEpisodeNow(); }
+      }, 600);
+    }
+
+    function togglePlayerPlayback() {
+      if (playerTimer) { stopPlayerSimulation(); document.getElementById('playerPlayPauseBtn').textContent = currentLang === 'pl' ? '▶ Wznów' : '▶ Resume'; document.getElementById('playerStatusText').textContent = currentLang === 'pl' ? 'Wstrzymano' : 'Paused'; }
+      else { if (playerPercent >= 100) playerPercent = 0; startPlayerSimulation(); }
+    }
+
+    function completeCurrentEpisodeNow() {
+      stopPlayerSimulation(); const fid = activePlayerEpisodeId; if (!fid) return;
+      document.getElementById('playerProgressFill').style.width = '100%';
+      document.getElementById('playerStatusText').textContent = currentLang === 'pl' ? 'Ukończono odcinek!' : 'Episode completed!';
+      const u = getActiveUserObj();
+      if (u) {
+        ensureUserSchema(u);
+        if (!u.watchedEpisodes.includes(fid)) u.watchedEpisodes.push(fid);
+        refreshUserStreak(u, true); syncUserProgressMetrics(u); writeJsonStorage('ps_users', users); evaluateAchievements(true);
+      }
+      renderEpisodes(); if (adminUnlocked) renderAdminPanel();
+      if (autoplayEnabled) {
+        const idx = episodes.findIndex(e => e.id === fid);
+        if (idx >= 0 && idx + 1 < episodes.length) setTimeout(() => { if (activePlayerEpisodeId === fid) openEpisodePlayer(episodes[idx + 1].id); }, 750);
+      }
+    }
+
+    // ---------- REVIEWS ----------
+    function selectReviewRating(v) { draftReviewRating = Number(v) || 5; document.querySelectorAll('.star-pick').forEach(b => b.classList.toggle('opacity-35', Number(b.getAttribute('data-val')) > draftReviewRating)); }
+    function setReviewRatingFilter(v) { reviewRatingFilter = v; document.querySelectorAll('.rev-filter-btn').forEach(b => b.className = b.id === `revFilter-${v}` ? 'rev-filter-btn px-3 py-1.5 rounded-full text-xs font-extrabold bg-rose-500 text-white' : 'rev-filter-btn px-3 py-1.5 rounded-full text-xs font-bold liquid-glass'); renderReviews(); }
+
+    function submitNewReview(e) {
+      e.preventDefault(); const t = document.getElementById('reviewTitleInput'), b = document.getElementById('reviewBodyInput');
+      if (!t.value.trim() || !b.value.trim()) return;
+      const u = getActiveUserObj(), author = u ? (u.displayName || u.username) : (profile.name || 'Trener');
+      reviews.unshift({ id: 'rev-' + Date.now(), author, avatar: profile.avatar || 'preset:pikachu', rating: draftReviewRating, title: t.value.trim(), body: b.value.trim(), replies: [] });
+      writeJsonStorage('ps_reviews', reviews);
+      if (u && draftReviewRating === 5) { u.achievements.five_star_critic = true; writeJsonStorage('ps_users', users); }
+      t.value = ''; b.value = ''; selectReviewRating(5); renderReviews(); evaluateAchievements(true);
+    }
+
+    function submitReviewReply(e, revId) {
+      e.preventDefault(); const inp = document.getElementById(`replyInput-${revId}`); if (!inp || !inp.value.trim()) return;
+      const rev = reviews.find(r => r.id === revId); if (!rev) return;
+      if (!Array.isArray(rev.replies)) rev.replies = [];
+      const u = getActiveUserObj(), author = u ? (u.displayName || u.username) : (profile.name || 'Trener');
+      rev.replies.push({ id: 'rep-' + Date.now(), author, text: inp.value.trim() });
+      writeJsonStorage('ps_reviews', reviews); inp.value = ''; renderReviews(); evaluateAchievements(true);
+    }
+
+    function renderReviews() {
+      const total = reviews.length, avg = total > 0 ? (reviews.reduce((s, r) => s + Number(r.rating || 5), 0) / total).toFixed(1) : '5.0';
+      document.getElementById('reviewsAvgScore').textContent = avg;
+      const rounded = Math.round(Number(avg));
+      document.getElementById('reviewsAvgStars').textContent = '★'.repeat(rounded) + '☆'.repeat(Math.max(0, 5 - rounded));
+      document.getElementById('reviewsTotalLabel').textContent = currentLang === 'pl' ? `${total} opinii` : `${total} reviews`;
+      updateStatsDisplays();
+      const vis = reviews.filter(r => reviewRatingFilter === 'all' || Number(r.rating) === Number(reviewRatingFilter));
+      document.getElementById('reviewsList').innerHTML = vis.map(r => {
+        const stars = '★'.repeat(Number(r.rating || 5)) + '☆'.repeat(Math.max(0, 5 - Number(r.rating || 5)));
+        const reps = (r.replies || []).map(rep => `<div class="pl-3 border-l-2 border-rose-500/40 py-1 text-xs"><span class="font-extrabold text-rose-400">${escapeHtml(rep.author)}:</span><span class="opacity-85 ml-1">${escapeHtml(rep.text)}</span></div>`).join('');
+        return `<div class="liquid-glass rounded-3xl p-4 sm:p-5 space-y-3"><div class="flex items-center gap-2.5"><div class="w-9 h-9 rounded-full overflow-hidden bg-slate-800 flex items-center justify-center shrink-0">${renderAvatarInnerHTML(r.avatar || 'preset:pikachu')}</div><div><div class="text-xs font-extrabold">${escapeHtml(r.author)}</div><div class="text-amber-400 text-xs">${stars}</div></div></div><div><h3 class="font-extrabold text-sm sm:text-base">${escapeHtml(r.title)}</h3><p class="text-xs sm:text-sm opacity-80 mt-1">${escapeHtml(r.body)}</p></div>${reps ? `<div class="space-y-1.5 pt-1">${reps}</div>` : ''}<form onsubmit="submitReviewReply(event, '${r.id}')" class="flex gap-2 pt-1"><input id="replyInput-${r.id}" type="text" required placeholder="${i18n[currentLang].replyPlaceholder}" class="flex-1 rounded-full bg-white/10 dark:bg-black/25 border border-white/15 px-3.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500/50" /><button type="submit" class="px-3.5 py-1.5 rounded-full liquid-glass text-xs font-extrabold hover:scale-105 active:scale-95 transition-transform">${i18n[currentLang].replyBtn}</button></form></div>`;
+      }).join('');
+    }
+
+    // ---------- AUTH, SAVED CREDENTIALS & ACCOUNT DELETION ----------
+    function saveCredentialEntry(username, displayName, password) {
+      const norm = normalizeUsername(username);
+      const entry = { username, displayName: displayName || username, password };
+      const idx = savedCredentials.findIndex(c => normalizeUsername(c.username) === norm);
+      if (idx >= 0) savedCredentials[idx] = entry;
+      else savedCredentials.unshift(entry);
+      writeJsonStorage('ps_saved_credentials', savedCredentials);
+      renderSavedCredentials();
+    }
+
+    function removeSavedCredential(enc, evt) {
+      if (evt) evt.stopPropagation();
+      const norm = normalizeUsername(decodeURIComponent(enc));
+      savedCredentials = savedCredentials.filter(c => normalizeUsername(c.username) !== norm);
+      writeJsonStorage('ps_saved_credentials', savedCredentials);
+      renderSavedCredentials();
+      showToast(i18n[currentLang].savedAccountRemovedToast);
+    }
+
+    function fillLoginFromSaved(enc) {
+      const norm = normalizeUsername(decodeURIComponent(enc));
+      const found = savedCredentials.find(c => normalizeUsername(c.username) === norm);
+      if (!found) return;
+      switchAuthMode('login');
+      document.getElementById('loginUsernameInput').value = found.username;
+      document.getElementById('loginPasswordInput').value = found.password;
+      const cb = document.getElementById('rememberMeCheckbox');
+      if (cb) cb.checked = true;
+    }
+
+    function renderSavedCredentials() {
+      const section = document.getElementById('savedAccountsSection');
+      const list = document.getElementById('savedAccountsList');
+      if (!section || !list) return;
+      if (!savedCredentials.length || authMode !== 'login') {
+        section.classList.add('hidden');
+        list.innerHTML = '';
+        return;
+      }
+      section.classList.remove('hidden');
+      list.innerHTML = savedCredentials.map(c => {
+        const enc = encodeURIComponent(c.username);
+        return `<div onclick="fillLoginFromSaved('${enc}')" class="cursor-pointer liquid-glass rounded-full pl-3 pr-1.5 py-1 flex items-center gap-2 hover:scale-[1.02] transition-transform"><div class="text-xs leading-tight"><span class="font-extrabold">${escapeHtml(c.displayName || c.username)}</span> <span class="opacity-65">@${escapeHtml(c.username)}</span></div><button type="button" onclick="removeSavedCredential('${enc}', event)" class="w-5 h-5 rounded-full bg-rose-500/20 hover:bg-rose-500/40 text-rose-300 text-[10px] font-black flex items-center justify-center">✕</button></div>`;
+      }).join('');
+    }
+
+    function switchAuthMode(m) {
+      authMode = m; const l = m === 'login';
+      document.getElementById('authTabLogin').className = `py-2 rounded-full text-xs font-extrabold ${l ? 'bg-rose-500 text-white shadow' : 'opacity-70'}`;
+      document.getElementById('authTabRegister').className = `py-2 rounded-full text-xs font-extrabold ${!l ? 'bg-rose-500 text-white shadow' : 'opacity-70'}`;
+      document.getElementById('loginForm').classList.toggle('hidden', !l);
+      document.getElementById('registerForm').classList.toggle('hidden', l);
+      renderSavedCredentials();
+    }
+
+    function handleLogin(e) {
+      e.preventDefault(); const err = document.getElementById('loginErrorMsg'); err.classList.add('hidden');
+      const un = normalizeUsername(document.getElementById('loginUsernameInput').value), pw = document.getElementById('loginPasswordInput').value;
+      const remember = Boolean(document.getElementById('rememberMeCheckbox')?.checked);
+      const m = users.find(u => normalizeUsername(u.username) === un);
+      if (!m) { err.textContent = i18n[currentLang].accountNotFound; err.classList.remove('hidden'); return; }
+      if (m.isBlocked) { err.textContent = i18n[currentLang].accountBlockedLogin; err.classList.remove('hidden'); return; }
+      if (m.password !== pw) { err.textContent = i18n[currentLang].invalidPassword; err.classList.remove('hidden'); return; }
+      ensureUserSchema(m); refreshUserStreak(m, true); syncUserProgressMetrics(m); writeJsonStorage('ps_users', users);
+      if (remember) saveCredentialEntry(m.username, m.displayName || m.username, m.password);
+      currentUser = m.username; localStorage.setItem('ps_current_user', currentUser);
+      profile = { name: m.displayName || m.username, avatar: m.avatar || 'preset:pikachu', banner: m.banner || '' }; writeJsonStorage('ps_profile', profile);
+      document.getElementById('loginForm').reset();
+      const cb = document.getElementById('rememberMeCheckbox'); if (cb) cb.checked = true;
+      syncAuthUI(); renderEpisodes(); evaluateAchievements(true); if (adminUnlocked) renderAdminPanel();
+    }
+
+    function handleRegister(e) {
+      e.preventDefault(); const err = document.getElementById('registerErrorMsg'); err.classList.add('hidden');
+      const dn = document.getElementById('regDisplayNameInput').value.trim(), un = document.getElementById('regUsernameInput').value.trim(), pw = document.getElementById('regPasswordInput').value;
+      if (users.some(u => normalizeUsername(u.username) === normalizeUsername(un))) { err.textContent = i18n[currentLang].usernameTaken; err.classList.remove('hidden'); return; }
+      const nu = { username: un, displayName: dn, password: pw, avatar: 'preset:pikachu', banner: '', rank: 'TRAINER', hasAdminRank: false, isBlocked: false, createdAt: new Date().toISOString(), streakDays: 0, lastActiveDate: null, watchedEpisodes: [], achievements: {}, progress: { watchedCount: 0, completedSeasons: [], lastWatchedEpisodeId: null, totalWatchMinutes: 0 } };
+      users.push(nu); writeJsonStorage('ps_users', users);
+      const cb = document.getElementById('rememberMeCheckbox');
+      if (!cb || cb.checked) saveCredentialEntry(nu.username, nu.displayName, nu.password);
+      currentUser = nu.username; localStorage.setItem('ps_current_user', currentUser);
+      profile = { name: nu.displayName, avatar: nu.avatar, banner: '' }; writeJsonStorage('ps_profile', profile);
+      document.getElementById('registerForm').reset(); syncAuthUI(); renderEpisodes(); if (adminUnlocked) renderAdminPanel();
+    }
+
+    function handleLogout() {
+      currentUser = null; localStorage.removeItem('ps_current_user'); profile = { ...DEFAULT_PROFILE }; writeJsonStorage('ps_profile', profile);
+      cancelDeleteOwnAccount();
+      syncAuthUI(); renderEpisodes(); if (adminUnlocked) renderAdminPanel();
+    }
+
+    function requestDeleteOwnAccount() {
+      if (!getActiveUserObj()) return;
+      document.getElementById('deleteOwnAccountConfirmBox').classList.remove('hidden');
+    }
+
+    function cancelDeleteOwnAccount() {
+      const box = document.getElementById('deleteOwnAccountConfirmBox');
+      if (box) box.classList.add('hidden');
+    }
+
+    function confirmDeleteOwnAccount() {
+      const u = getActiveUserObj(); if (!u) { cancelDeleteOwnAccount(); return; }
+      const norm = normalizeUsername(u.username);
+      users = users.filter(x => normalizeUsername(x.username) !== norm);
+      writeJsonStorage('ps_users', users);
+      savedCredentials = savedCredentials.filter(c => normalizeUsername(c.username) !== norm);
+      writeJsonStorage('ps_saved_credentials', savedCredentials);
+      cancelDeleteOwnAccount();
+      handleLogout();
+      renderSavedCredentials();
+      showToast(i18n[currentLang].accountDeletedToast);
+    }
+
+    function syncAuthUI() {
+      const u = getActiveUserObj();
+      if (u) {
+        if (u.isBlocked) { handleLogout(); showToast(i18n[currentLang].authForcedLogoutBlockedToast); return; }
+        document.getElementById('authCard').classList.add('hidden'); document.getElementById('profileCard').classList.remove('hidden');
+        syncProfileUI(); renderAchievements(); updateStatsDisplays();
+      } else {
+        document.getElementById('authCard').classList.remove('hidden'); document.getElementById('profileCard').classList.add('hidden');
+        switchAuthMode(authMode);
+        if (savedCredentials.length === 1) {
+          const inpU = document.getElementById('loginUsernameInput'), inpP = document.getElementById('loginPasswordInput');
+          if (inpU && inpP && !inpU.value && !inpP.value) { inpU.value = savedCredentials[0].username; inpP.value = savedCredentials[0].password; }
+        }
+        updateStatsDisplays();
+      }
+    }
+
+    // ---------- PROFILE & FRAMES ----------
+    function getAchievementFrameTier(c) {
+      if (c >= 25) return { cssClass: 'avatar-frame-radiant', badgeClass: 'bg-gradient-to-r from-rose-500/25 via-amber-400/25 to-sky-400/25 border border-amber-300/60 text-amber-200', label: i18n[currentLang].frameTierRadiant };
+      if (c >= 20) return { cssClass: 'avatar-frame-gold', badgeClass: 'bg-amber-500/20 border border-amber-400/45 text-amber-300', label: i18n[currentLang].frameTierGold };
+      if (c >= 15) return { cssClass: 'avatar-frame-diamond', badgeClass: 'bg-sky-500/20 border border-sky-400/45 text-sky-300', label: i18n[currentLang].frameTierDiamond };
+      if (c >= 10) return { cssClass: 'avatar-frame-gold', badgeClass: 'bg-amber-500/20 border border-amber-400/45 text-amber-300', label: i18n[currentLang].frameTierGold };
+      if (c >= 5) return { cssClass: 'avatar-frame-silver', badgeClass: 'bg-slate-300/20 border border-slate-300/45 text-slate-200', label: i18n[currentLang].frameTierSilver };
+      if (c >= 1) return { cssClass: 'avatar-frame-bronze', badgeClass: 'bg-amber-700/25 border border-amber-600/45 text-amber-300', label: i18n[currentLang].frameTierBronze };
+      return { cssClass: 'avatar-frame-none', badgeClass: 'liquid-glass opacity-80', label: i18n[currentLang].frameTierNone };
+    }
+    const FRAME_TIER_CLASSES = ['avatar-frame-none', 'avatar-frame-bronze', 'avatar-frame-silver', 'avatar-frame-gold', 'avatar-frame-diamond', 'avatar-frame-radiant'];
+
+    function applyAchievementFrameToProfile(c) {
+      const t = getAchievementFrameTier(c);
+      ['profileAvatarFrame', 'topBarAvatarWrap'].forEach(id => { const el = document.getElementById(id); if (el) { el.classList.remove(...FRAME_TIER_CLASSES); el.classList.add(t.cssClass); } });
+      const b = document.getElementById('profileFrameTierBadge'); if (b) { b.className = `px-3 py-1 rounded-full text-xs font-extrabold ${t.badgeClass}`; b.textContent = i18n[currentLang].frameTierLabel(t.label); }
+    }
+
+    function renderAvatarInnerHTML(spec) {
+      if (PRESET_AVATARS[spec]) return `<img src="${PRESET_AVATARS[spec].url}" alt="${PRESET_AVATARS[spec].label}" class="w-full h-full object-contain p-1" />`;
+      return `<img src="${spec || PRESET_AVATARS['preset:pikachu'].url}" alt="Avatar" class="w-full h-full object-cover" />`;
+    }
+
+    function syncProfileUI() {
+      const u = getActiveUserObj();
+      const dn = u ? (u.displayName || u.username) : (profile.name || 'Trener'), h = u ? `@${u.username}` : '@guest', av = u ? (u.avatar || profile.avatar) : profile.avatar, bn = u ? (u.banner || '') : (profile.banner || '');
+      document.getElementById('topBarAvatarContainer').innerHTML = renderAvatarInnerHTML(av);
+      document.getElementById('topBarUserName').textContent = dn;
+      document.getElementById('profileDisplayName').textContent = dn;
+      document.getElementById('profileHandleText').textContent = h;
+      document.getElementById('profileAvatarFrame').innerHTML = renderAvatarInnerHTML(av);
+      const bi = document.getElementById('profileBannerImg'); if (bn) { bi.src = bn; bi.classList.remove('hidden'); } else { bi.classList.add('hidden'); }
+      updateStatsDisplays();
+    }
+
+    function isPresetAvatarUnlocked(k) { const s = PRESET_AVATARS[k]; return s ? (!s.requires25 || hasUnlockedVipRank()) : false; }
+    function syncPresetAvatarLocksUI() {
+      const ok = hasUnlockedVipRank();
+      document.querySelectorAll('.preset-avatar-btn[data-requires-25="true"]').forEach(b => {
+        b.classList.toggle('opacity-55', !ok); b.classList.toggle('cursor-not-allowed', !ok);
+        const lb = b.querySelector('.preset-lock-badge'); if (lb) lb.classList.toggle('hidden', ok);
+      });
+      syncVipRankDisplay(getUnlockedAchievementsCount());
+    }
+
+    function openEditProfileModal() {
+      const u = getActiveUserObj(), ca = (u ? u.avatar : profile.avatar) || 'preset:pikachu';
+      draftAvatar = isPresetAvatarUnlocked(ca) ? ca : 'preset:pikachu';
+      document.getElementById('editNameInput').value = (u ? u.displayName : profile.name) || '';
+      document.getElementById('editBannerUrlInput').value = (u ? u.banner : profile.banner) || '';
+      syncPresetAvatarLocksUI(); highlightPresetAvatarButton(draftAvatar);
+      document.getElementById('editProfileModal').classList.remove('hidden');
+    }
+
+    function closeEditProfileModal() { document.getElementById('editProfileModal').classList.add('hidden'); }
+    function selectPresetAvatar(k) { if (!isPresetAvatarUnlocked(k)) { showToast(i18n[currentLang].avatarLocked25Toast(getUnlockedAchievementsCount())); return; } draftAvatar = k; highlightPresetAvatarButton(k); }
+    function highlightPresetAvatarButton(k) { document.querySelectorAll('.preset-avatar-btn').forEach(b => { const s = b.getAttribute('data-preset') === k; b.classList.toggle('border-rose-500', s); b.classList.toggle('border-transparent', !s); }); }
+    function handleCustomAvatarUpload(e) { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { if (typeof r.result === 'string') { draftAvatar = r.result; highlightPresetAvatarButton(''); } }; r.readAsDataURL(f); }
+
+    function saveProfileChanges() {
+      const nn = document.getElementById('editNameInput').value.trim(), nb = document.getElementById('editBannerUrlInput').value.trim();
+      const oa = profile.avatar, ob = profile.banner, on = profile.name;
+      if (nn) profile.name = nn; profile.avatar = isPresetAvatarUnlocked(draftAvatar) ? draftAvatar : 'preset:pikachu'; profile.banner = nb;
+      writeJsonStorage('ps_profile', profile);
+      const u = getActiveUserObj();
+      if (u) {
+        ensureUserSchema(u);
+        if (profile.avatar !== oa) u.achievements.avatar_changed = true;
+        if (profile.avatar === 'preset:pikachu') u.achievements.pikachu_style = true;
+        else if (profile.avatar === 'preset:charizard') u.achievements.charizard_flame = true;
+        else if (profile.avatar === 'preset:gengar') u.achievements.gengar_shadow = true;
+        if (profile.banner !== ob && profile.banner) u.achievements.banner_master = true;
+        if (profile.name !== on) u.achievements.trainer_identity = true;
+        u.displayName = profile.name; u.avatar = profile.avatar; u.banner = profile.banner; writeJsonStorage('ps_users', users);
+      }
+      closeEditProfileModal(); syncProfileUI(); renderReviews(); evaluateAchievements(true); if (adminUnlocked) renderAdminPanel(); showToast(i18n[currentLang].profileSaved);
+    }
+
+    // ---------- 25 ACHIEVEMENTS ----------
+    function setAchCategory(cat) {
+      achCategoryFilter = cat;
+      document.querySelectorAll('.ach-cat-btn').forEach(b => b.className = b.getAttribute('data-cat') === cat ? 'ach-cat-btn px-3 py-1.5 rounded-full text-xs font-extrabold bg-rose-500 text-white' : 'ach-cat-btn px-3 py-1.5 rounded-full text-xs font-bold liquid-glass');
+      renderAchievements();
+    }
+
+    function renderAchievements() {
+      const m = getAchievementMetrics(), uc = ACHIEVEMENTS_25.filter(a => Boolean(m.flags[a.id])).length, pct = Math.round((uc / ACHIEVEMENTS_25.length) * 100);
+      document.getElementById('achCountBadge').textContent = `${uc} / ${ACHIEVEMENTS_25.length}`;
+      document.getElementById('achPercentBadge').textContent = `${pct}%`;
+      document.getElementById('achProgressBar').style.width = `${pct}%`;
+      syncVipRankDisplay(uc);
+      const list = ACHIEVEMENTS_25.filter(a => achCategoryFilter === 'all' || a.cat === achCategoryFilter);
+      document.getElementById('achievementsGrid').innerHTML = list.map(a => {
+        const ok = Boolean(m.flags[a.id]), p = a.progress(m);
+        return `<div class="liquid-glass rounded-2xl p-4 flex items-start gap-3 ${ok ? 'border-amber-400/50 shadow-md' : 'opacity-65'}"><div class="w-11 h-11 rounded-2xl flex items-center justify-center text-xl shrink-0 ${ok ? 'bg-amber-400/20 border border-amber-300/40' : 'bg-white/10'}">${a.icon}</div><div class="min-w-0 flex-1 space-y-1.5"><div class="flex items-center justify-between gap-2"><h4 class="text-xs sm:text-sm font-extrabold truncate">${escapeHtml(currentLang === 'pl' ? a.titlePl : a.titleEn)}</h4><span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0 ${ok ? 'bg-emerald-500/20 text-emerald-300' : 'bg-white/10 opacity-75'}">${ok ? i18n[currentLang].unlockedBadge : i18n[currentLang].lockedBadge}</span></div><p class="text-xs opacity-75 leading-snug">${escapeHtml(currentLang === 'pl' ? a.descPl : a.descEn)}</p><div class="flex items-center justify-between text-[11px] font-bold pt-0.5"><span class="opacity-65">${p.current} / ${p.target}</span><span class="${ok ? 'text-amber-300' : 'opacity-50'}">${ok ? '100%' : `${Math.min(100, Math.round((p.current / Math.max(1, p.target)) * 100))}%`}</span></div></div></div>`;
+      }).join('');
+    }
+
+    // ---------- ADMIN PANEL ----------
+    function updateAdminLockUI() {
+      document.getElementById('adminLockedView').classList.toggle('hidden', adminUnlocked);
+      document.getElementById('adminUnlockedView').classList.toggle('hidden', !adminUnlocked);
+      document.getElementById('adminLockBtn').classList.toggle('hidden', !adminUnlocked);
+      if (adminUnlocked) renderAdminPanel();
+    }
+
+    function unlockAdminPanel() {
+      const inp = document.getElementById('adminCodeInput'), err = document.getElementById('adminErrorMsg');
+      if ((inp.value || '').trim() === ADMIN_ACCESS_CODE) {
+        adminUnlocked = true; err.classList.add('hidden'); inp.value = '';
+        const u = getActiveUserObj(); if (u) { u.achievements.admin_key_holder = true; writeJsonStorage('ps_users', users); }
+        updateAdminLockUI(); evaluateAchievements(true); showToast(i18n[currentLang].adminUnlockedToast);
+      } else {
+        adminUnlocked = false; updateAdminLockUI(); err.textContent = i18n[currentLang].adminInvalidCode; err.classList.remove('hidden');
+      }
+    }
+
+    function lockAdminPanel() {
+      adminUnlocked = false; pendingResetScope = null;
+      adminCancelDeleteAccountsConfirm();
+      document.getElementById('adminResetConfirmBox').classList.add('hidden');
+      updateAdminLockUI();
+    }
+
+    function adminRequestResetActiveProgress() { if (!getActiveUserObj()) return; pendingResetScope = 'active'; document.getElementById('adminResetConfirmText').textContent = i18n[currentLang].adminResetActiveConfirm; document.getElementById('adminResetConfirmBox').classList.remove('hidden'); }
+    function adminRequestResetAllProgress() { pendingResetScope = 'all'; document.getElementById('adminResetConfirmText').textContent = i18n[currentLang].adminResetAllConfirm; document.getElementById('adminResetConfirmBox').classList.remove('hidden'); }
+    function adminCancelResetConfirm() { pendingResetScope = null; document.getElementById('adminResetConfirmBox').classList.add('hidden'); }
+    function zeroUserProgressOnly(u) { ensureUserSchema(u); u.watchedEpisodes = []; u.achievements = {}; u.progress = { watchedCount: 0, completedSeasons: [], lastWatchedEpisodeId: null, totalWatchMinutes: 0 }; }
+
+    function adminExecuteConfirmedReset() {
+      if (pendingResetScope === 'active') { const u = getActiveUserObj(); if (u) zeroUserProgressOnly(u); }
+      else if (pendingResetScope === 'all') users.forEach(zeroUserProgressOnly);
+      writeJsonStorage('ps_users', users); adminCancelResetConfirm(); renderEpisodes(); renderAchievements(); updateStatsDisplays(); renderAdminPanel(); showToast(i18n[currentLang].adminResetDoneToast);
+    }
+
+    function adminRequestDeleteSingleUser(enc) {
+      const targetNorm = normalizeUsername(decodeURIComponent(enc));
+      const target = users.find(u => normalizeUsername(u.username) === targetNorm);
+      if (!target) return;
+      pendingDeleteAccountAction = { type: 'single', usernameNorm: targetNorm, label: target.displayName || target.username };
+      document.getElementById('adminDeleteAccountsConfirmText').textContent = i18n[currentLang].adminDeleteSingleConfirm(pendingDeleteAccountAction.label);
+      document.getElementById('adminDeleteAccountsConfirmBox').classList.remove('hidden');
+    }
+
+    function adminRequestDeleteAllAccounts() {
+      pendingDeleteAccountAction = { type: 'all' };
+      document.getElementById('adminDeleteAccountsConfirmText').textContent = i18n[currentLang].adminDeleteAllConfirm;
+      document.getElementById('adminDeleteAccountsConfirmBox').classList.remove('hidden');
+    }
+
+    function adminCancelDeleteAccountsConfirm() {
+      pendingDeleteAccountAction = null;
+      const box = document.getElementById('adminDeleteAccountsConfirmBox');
+      if (box) box.classList.add('hidden');
+    }
+
+    function adminExecuteConfirmedDeleteAccounts() {
+      if (!pendingDeleteAccountAction) return;
+      if (pendingDeleteAccountAction.type === 'single') {
+        const tn = pendingDeleteAccountAction.usernameNorm, lbl = pendingDeleteAccountAction.label;
+        users = users.filter(u => normalizeUsername(u.username) !== tn);
+        savedCredentials = savedCredentials.filter(c => normalizeUsername(c.username) !== tn);
+        writeJsonStorage('ps_users', users);
+        writeJsonStorage('ps_saved_credentials', savedCredentials);
+        if (normalizeUsername(currentUser) === tn) handleLogout();
+        showToast(i18n[currentLang].adminUserDeletedToast(lbl));
+      } else if (pendingDeleteAccountAction.type === 'all') {
+        users = [];
+        savedCredentials = [];
+        writeJsonStorage('ps_users', users);
+        writeJsonStorage('ps_saved_credentials', savedCredentials);
+        handleLogout();
+        showToast(i18n[currentLang].adminAllUsersDeletedToast);
+      }
+      adminCancelDeleteAccountsConfirm();
+      renderSavedCredentials();
+      renderAdminPanel();
+    }
+
+    function adminToggleBlockUser(enc) {
+      const tn = normalizeUsername(decodeURIComponent(enc)), tu = users.find(u => normalizeUsername(u.username) === tn); if (!tu) return;
+      tu.isBlocked = !tu.isBlocked; writeJsonStorage('ps_users', users);
+      const lbl = tu.displayName || tu.username;
+      if (tu.isBlocked && normalizeUsername(currentUser) === tn) { handleLogout(); showToast(i18n[currentLang].authForcedLogoutBlockedToast); }
+      else showToast(tu.isBlocked ? i18n[currentLang].adminUserBlockedToast(lbl) : i18n[currentLang].adminUserUnblockedToast(lbl));
+      renderAdminPanel();
+    }
+
+    function adminToggleAdminRank(enc) {
+      const tn = normalizeUsername(decodeURIComponent(enc)), tu = users.find(u => normalizeUsername(u.username) === tn); if (!tu) return;
+      ensureUserSchema(tu); const na = !userHasAdminRank(tu); tu.hasAdminRank = na; tu.rank = na ? 'ADMIN' : 'TRAINER'; writeJsonStorage('ps_users', users);
+      showToast(na ? i18n[currentLang].adminRankGrantedToast(tu.displayName || tu.username) : i18n[currentLang].adminRankRevokedToast(tu.displayName || tu.username));
+      if (normalizeUsername(currentUser) === tn) { syncProfileUI(); updateStatsDisplays(); }
+      renderAdminPanel();
+    }
+
+    function getSelectedAdminTargetUser() {
+      const sel = document.getElementById('adminTargetUserSelect'); if (!sel || !users.length) return null;
+      const f = users.find(u => normalizeUsername(u.username) === normalizeUsername(sel.value)) || users[0];
+      if (f) { ensureUserSchema(f); sel.value = f.username; } return f || null;
+    }
+
+    function adminUnlockSingleAchievementForTarget(achId) {
+      const tu = getSelectedAdminTargetUser(), ach = ACHIEVEMENTS_25.find(i => i.id === achId); if (!tu || !ach) return;
+      ensureUserSchema(tu); tu.achievements[achId] = true; writeJsonStorage('ps_users', users);
+      showToast(i18n[currentLang].adminAchUnlockedSingleToast(tu.displayName || tu.username, currentLang === 'pl' ? ach.titlePl : ach.titleEn));
+      if (normalizeUsername(currentUser) === normalizeUsername(tu.username)) { renderAchievements(); updateStatsDisplays(); syncPresetAvatarLocksUI(); }
+      renderAdminAchievementManager();
+    }
+
+    function adminUnlockAllAchievementsForTarget() {
+      const tu = getSelectedAdminTargetUser(); if (!tu) return;
+      ensureUserSchema(tu); ACHIEVEMENTS_25.forEach(a => tu.achievements[a.id] = true); writeJsonStorage('ps_users', users);
+      showToast(i18n[currentLang].adminAchUnlockedAllToast(tu.displayName || tu.username));
+      if (normalizeUsername(currentUser) === normalizeUsername(tu.username)) { renderAchievements(); updateStatsDisplays(); syncPresetAvatarLocksUI(); }
+      renderAdminAchievementManager();
+    }
+
+    function renderAdminAchievementManager() {
+      const sel = document.getElementById('adminTargetUserSelect'), list = document.getElementById('adminTargetAchievementsList'), sum = document.getElementById('adminTargetAchSummary');
+      if (!sel || !list) return;
+      if (!users.length) { sel.innerHTML = ''; list.innerHTML = ''; if (sum) sum.textContent = '0 / 25'; return; }
+      const prev = normalizeUsername(sel.value || currentUser || (users[0] && users[0].username) || '');
+      sel.innerHTML = users.map(u => { ensureUserSchema(u); const c = ACHIEVEMENTS_25.filter(a => u.achievements[a.id]).length; return `<option value="${escapeHtml(u.username)}">${escapeHtml(`${u.displayName || u.username} (@${u.username}) · ${c}/25`)}</option>`; }).join('');
+      const match = users.find(u => normalizeUsername(u.username) === prev) || users[0]; if (match) sel.value = match.username;
+      const tu = getSelectedAdminTargetUser(); if (!tu) return;
+      const uc = ACHIEVEMENTS_25.filter(a => tu.achievements[a.id]).length;
+      if (sum) sum.textContent = `${uc} / 25`;
+      list.innerHTML = ACHIEVEMENTS_25.map(a => {
+        const d = Boolean(tu.achievements[a.id]);
+        return `<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/5 border border-white/10"><div class="flex items-center gap-2 min-w-0"><span class="text-base">${a.icon}</span><span class="text-xs font-extrabold truncate">${escapeHtml(currentLang === 'pl' ? a.titlePl : a.titleEn)}</span></div>${d ? `<span class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300">✓ ${i18n[currentLang].unlockedBadge}</span>` : `<button type="button" onclick="adminUnlockSingleAchievementForTarget('${a.id}')" class="px-2.5 py-1 rounded-full bg-amber-500/25 border border-amber-400/40 text-amber-200 text-[10px] font-black">${i18n[currentLang].adminUnlockSingleBtn}</button>`}</div>`;
+      }).join('');
+    }
+
+    // ---------- ADMIN SEASON & GALLERY EPISODE MANAGEMENT ----------
+    function adminAddSeason(e) {
+      e.preventDefault();
+      const inp = document.getElementById('adminNewSeasonInput');
+      const name = (inp ? inp.value : '').trim();
+      if (!name) return;
+      const created = findOrCreateSeasonByInput(name);
+      if (inp) inp.value = '';
+      renderSeasonFilterBar();
+      renderAdminPanel();
+      showToast(i18n[currentLang].adminSeasonAddedToast(created.name));
+    }
+
+    function adminDeleteSeason(encId) {
+      const sid = decodeURIComponent(encId);
+      const target = seasons.find(s => String(s.id) === String(sid));
+      if (!target) return;
+      seasons = seasons.filter(s => String(s.id) !== String(sid));
+      writeJsonStorage('ps_seasons', seasons);
+      if (String(seasonFilter) === String(sid)) seasonFilter = 'all';
+      renderSeasonFilterBar();
+      renderEpisodes();
+      renderAdminPanel();
+      showToast(i18n[currentLang].adminSeasonDeletedToast(target.name));
+    }
+
+    function handleAdminVideoSelect(e) {
+      const file = e.target.files && e.target.files[0];
+      const nameEl = document.getElementById('adminEpVideoPreviewName');
+      if (!file) {
+        adminDraftVideoFile = null;
+        if (nameEl) { nameEl.textContent = ''; nameEl.classList.add('hidden'); }
+        return;
+      }
+      adminDraftVideoFile = file;
+      if (nameEl) {
+        nameEl.textContent = `✓ ${file.name} (${Math.max(1, Math.round(file.size / 1024 / 1024 * 10) / 10)} MB)`;
+        nameEl.classList.remove('hidden');
+      }
+    }
+
+    function handleAdminCoverSelect(e) {
+      const file = e.target.files && e.target.files[0];
+      const wrap = document.getElementById('adminEpCoverPreviewWrap');
+      const img = document.getElementById('adminEpCoverPreviewImg');
+      const nameEl = document.getElementById('adminEpCoverPreviewName');
+      if (!file) {
+        adminDraftCoverDataUrl = '';
+        if (wrap) wrap.classList.add('hidden');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === 'string') {
+          adminDraftCoverDataUrl = reader.result;
+          if (img) img.src = reader.result;
+          if (nameEl) nameEl.textContent = file.name;
+          if (wrap) wrap.classList.remove('hidden');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderAdminSeasonsManager() {
+      const listEl = document.getElementById('adminSeasonsList');
+      const selectEl = document.getElementById('adminEpSeasonSelect');
+      const warningEl = document.getElementById('adminNoSeasonsWarning');
+      const submitBtn = document.getElementById('adminAddEpSubmitBtn');
+
+      if (selectEl) {
+        const prevVal = selectEl.value;
+        if (seasons.length === 0) {
+          selectEl.innerHTML = `<option value="">${escapeHtml(i18n[currentLang].adminNoSeasonsOption)}</option>`;
+          selectEl.disabled = true;
+          if (warningEl) warningEl.classList.remove('hidden');
+          if (submitBtn) submitBtn.disabled = true;
+        } else {
+          selectEl.disabled = false;
+          selectEl.innerHTML = seasons.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join('');
+          if (prevVal && seasons.some(s => String(s.id) === String(prevVal))) {
+            selectEl.value = prevVal;
+          }
+          if (warningEl) warningEl.classList.add('hidden');
+          if (submitBtn) submitBtn.disabled = false;
+        }
+      }
+
+      if (listEl) {
+        if (seasons.length === 0) {
+          listEl.innerHTML = `<span class="text-xs opacity-60">${escapeHtml(i18n[currentLang].adminNoSeasonsOption)}</span>`;
+        } else {
+          listEl.innerHTML = seasons.map(s => {
+            const enc = encodeURIComponent(s.id);
+            const count = episodes.filter(e => String(e.season) === String(s.id)).length;
+            return `<div class="liquid-glass rounded-full pl-3 pr-1.5 py-1 flex items-center gap-2 text-xs font-extrabold"><span>${escapeHtml(s.name)}</span><span class="opacity-60 text-[10px]">(${count})</span><button type="button" onclick="adminDeleteSeason('${enc}')" class="w-5 h-5 rounded-full bg-rose-500/20 hover:bg-rose-500/40 text-rose-300 text-[10px] font-black flex items-center justify-center">✕</button></div>`;
+          }).join('');
+        }
+      }
+    }
+
+    function adminDeleteEpisode(id) {
+      if (sessionVideoObjectUrls[id]) {
+        try { URL.revokeObjectURL(sessionVideoObjectUrls[id]); } catch (_) {}
+        delete sessionVideoObjectUrls[id];
+      }
+      episodes = episodes.filter(e => e.id !== id);
+      writeJsonStorage('ps_episodes', episodes);
+      renderEpisodes();
+      renderAdminPanel();
+    }
+
+    function adminDeleteReview(id) { reviews = reviews.filter(r => r.id !== id); writeJsonStorage('ps_reviews', reviews); renderReviews(); renderAdminPanel(); }
+
+    function adminAddEpisode(e) {
+      e.preventDefault();
+      const t = document.getElementById('adminEpTitleInput');
+      const sSel = document.getElementById('adminEpSeasonSelect');
+      const p = document.getElementById('adminEpPokeIdInput');
+      const d = document.getElementById('adminEpDescInput');
+      const vInp = document.getElementById('adminEpVideoInput');
+      const cInp = document.getElementById('adminEpCoverInput');
+
+      if (!seasons.length || !sSel || !sSel.value) {
+        showToast(i18n[currentLang].adminNoSeasonsWarning);
+        return;
+      }
+
+      const seasonObj = seasons.find(s => String(s.id) === String(sSel.value));
+      if (!seasonObj) {
+        showToast(i18n[currentLang].adminNoSeasonsWarning);
+        return;
+      }
+
+      const epNum = episodes.filter(x => String(x.season) === String(seasonObj.id)).length + 1;
+      const newEpId = `ep-${Date.now().toString(36)}`;
+
+      if (adminDraftVideoFile) {
+        try {
+          sessionVideoObjectUrls[newEpId] = URL.createObjectURL(adminDraftVideoFile);
+        } catch (_) {}
+      }
+
+      episodes.push({
+        id: newEpId,
+        season: seasonObj.id,
+        epNum,
+        pokeId: Number(p.value) || 25,
+        duration: 22,
+        titlePl: t.value.trim(),
+        titleEn: t.value.trim(),
+        descPl: d.value.trim(),
+        descEn: d.value.trim(),
+        coverImage: adminDraftCoverDataUrl || '',
+        hasGalleryVideo: Boolean(adminDraftVideoFile)
+      });
+
+      writeJsonStorage('ps_episodes', episodes);
+      t.value = ''; d.value = '';
+      if (vInp) vInp.value = ''; if (cInp) cInp.value = '';
+      adminDraftVideoFile = null; adminDraftCoverDataUrl = '';
+      const vn = document.getElementById('adminEpVideoPreviewName'); if (vn) { vn.textContent = ''; vn.classList.add('hidden'); }
+      const cw = document.getElementById('adminEpCoverPreviewWrap'); if (cw) cw.classList.add('hidden');
+
+      renderSeasonFilterBar();
+      renderEpisodes();
+      renderAdminPanel();
+      showToast(currentLang === 'pl' ? 'Dodano nowy odcinek!' : 'New episode added!');
+    }
+
+    function renderAdminPanel() {
+      if (!adminUnlocked) return;
+      renderAdminSeasonsManager();
+      const q = (document.getElementById('adminAccountSearchInput').value || '').trim().toLowerCase();
+      const fu = users.filter(u => !q || `${u.username} ${u.displayName || ''} ${u.isBlocked ? 'blocked zablokowane' : 'active aktywne'}`.toLowerCase().includes(q));
+      document.getElementById('adminAccountsCountBadge').textContent = `${fu.length} / ${users.length}`;
+      document.getElementById('adminAccountsList').innerHTML = fu.map(u => {
+        ensureUserSchema(u); const enc = encodeURIComponent(u.username), uc = ACHIEVEMENTS_25.filter(a => u.achievements[a.id]).length, isAdm = userHasAdminRank(u);
+        return `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-2xl bg-white/5 border border-white/10"><div class="min-w-0"><div class="flex flex-wrap items-center gap-1.5"><span class="text-xs font-extrabold">${escapeHtml(u.displayName || u.username)}</span>${isAdm ? '<span class="admin-rank-badge text-[10px] font-black px-2 py-0.5 rounded-full">ADMIN</span>' : ''}${uc >= 25 ? '<span class="vip-gold-badge text-[10px] font-black px-2 py-0.5 rounded-full">V.I.P</span>' : ''}<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${u.isBlocked ? 'bg-rose-500/25 text-rose-300' : 'bg-emerald-500/20 text-emerald-300'}">${u.isBlocked ? (currentLang === 'pl' ? 'Zablokowane' : 'Blocked') : (currentLang === 'pl' ? 'Aktywne' : 'Active')}</span></div><div class="text-[11px] opacity-65">@${escapeHtml(u.username)} · 🔥 ${u.streakDays || 0} · 🏆 ${uc}/25</div></div><div class="flex flex-wrap gap-1.5"><button type="button" onclick="adminToggleAdminRank('${enc}')" class="px-3 py-1.5 rounded-full text-[11px] font-extrabold ${isAdm ? 'bg-purple-500/25 text-purple-200 border border-purple-400/40' : 'bg-amber-500/20 text-amber-200 border border-amber-400/35'}">${isAdm ? i18n[currentLang].adminRevokeRankBtn : i18n[currentLang].adminGrantRankBtn}</button><button type="button" onclick="adminToggleBlockUser('${enc}')" class="px-3 py-1.5 rounded-full text-[11px] font-extrabold ${u.isBlocked ? 'bg-emerald-500/25 text-emerald-200 border border-emerald-400/40' : 'bg-rose-500/25 text-rose-200 border border-rose-400/40'}">${u.isBlocked ? (currentLang === 'pl' ? 'Odblokuj' : 'Unblock') : (currentLang === 'pl' ? 'Zablokuj' : 'Block')}</button><button type="button" onclick="adminRequestDeleteSingleUser('${enc}')" class="px-3 py-1.5 rounded-full text-[11px] font-extrabold bg-rose-600/25 hover:bg-rose-600/40 text-rose-200 border border-rose-500/40">${i18n[currentLang].adminDeleteUserBtn}</button></div></div>`;
+      }).join('');
+      renderAdminAchievementManager();
+      document.getElementById('adminEpisodesModList').innerHTML = episodes.map(ep => `<div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-white/5 border border-white/10"><div class="min-w-0 text-xs font-extrabold truncate">${escapeHtml(getSeasonDisplayName(ep.season))}·E${ep.epNum} · ${escapeHtml(currentLang === 'pl' ? ep.titlePl : ep.titleEn)}${ep.hasGalleryVideo ? ' 🎬' : ''}</div><button type="button" onclick="adminDeleteEpisode('${ep.id}')" class="px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 text-[10px] font-extrabold">✕</button></div>`).join('');
+      document.getElementById('adminReviewsModList').innerHTML = reviews.map(r => `<div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-white/5 border border-white/10"><div class="min-w-0 text-xs font-extrabold truncate">${escapeHtml(r.title)}</div><button type="button" onclick="adminDeleteReview('${r.id}')" class="px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 text-[10px] font-extrabold">✕</button></div>`).join('');
+    }
+
+    // ---------- UTILITIES & BOOT ----------
+    let toastTimer = null;
+    function showToast(msg) { const el = document.getElementById('toastBanner'); if (!el || !msg) return; el.textContent = String(msg); el.classList.remove('hidden'); if (toastTimer) clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.add('hidden'), 2800); }
+    function escapeHtml(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme(); syncAutoplaySwitchUI(); initDockDragPhysics(); positionDockIndicator(activeTab);
+      const u = getActiveUserObj(); if (u && !u.isBlocked) { refreshUserStreak(u, true); syncUserProgressMetrics(u); writeJsonStorage('ps_users', users); }
+      syncAuthUI(); applyLanguage(); evaluateAchievements(false);
+    });
+  </script>
+</body>
+</html>
