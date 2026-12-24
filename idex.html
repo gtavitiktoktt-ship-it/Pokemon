@@ -1,0 +1,90 @@
+<!-- Dodawanie sezonów (tylko w Panelu Administratora) -->
+<form onsubmit="adminAddSeason(event)" class="liquid-glass rounded-2xl p-4 sm:p-5 space-y-3">
+  <h3 class="text-sm font-black uppercase tracking-wider text-amber-400">Dodaj sezon</h3>
+  <div class="flex flex-col sm:flex-row gap-2.5">
+    <input
+      id="adminSeasonNameInput"
+      type="text"
+      required
+      placeholder="Np. Sezon 4 · Hoenn"
+      class="flex-1 rounded-2xl bg-white/10 dark:bg-black/25 border border-white/15 px-3.5 py-2 text-xs sm:text-sm"
+    />
+    <button
+      type="submit"
+      class="px-4 py-2 rounded-full bg-amber-500 text-slate-950 font-extrabold text-xs shadow hover:scale-105 active:scale-95 transition-transform"
+    >
+      Zapisz sezon
+    </button>
+  </div>
+
+  <!-- Lista zapisanych sezonów -->
+  <div id="adminSeasonsList" class="flex flex-wrap gap-2 pt-1"></div>
+</form>
+
+<!-- Dodawanie odcinka (wybór wyłącznie z zapisanych sezonów + galeria) -->
+<form onsubmit="adminAddEpisode(event)" class="liquid-glass rounded-2xl p-4 sm:p-5 space-y-3">
+  <h3 class="text-sm font-black uppercase tracking-wider text-emerald-400">Dodaj nowy odcinek</h3>
+
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+    <input
+      id="adminEpTitleInput"
+      type="text"
+      required
+      placeholder="Tytuł odcinka"
+      class="rounded-2xl bg-white/10 dark:bg-black/25 border border-white/15 px-3.5 py-2 text-xs sm:text-sm"
+    />
+    <select
+      id="adminEpSeasonSelect"
+      required
+      class="rounded-2xl bg-white/10 dark:bg-slate-900 border border-white/15 px-3.5 py-2 text-xs sm:text-sm"
+    ></select>
+    <input
+      id="adminEpPokeIdInput"
+      type="number"
+      min="1"
+      max="1025"
+      value="6"
+      class="rounded-2xl bg-white/10 dark:bg-black/25 border border-white/15 px-3.5 py-2 text-xs sm:text-sm"
+    />
+  </div>
+
+  <input
+    id="adminEpDescInput"
+    type="text"
+    required
+    placeholder="Krótki opis odcinka..."
+    class="w-full rounded-2xl bg-white/10 dark:bg-black/25 border border-white/15 px-3.5 py-2 text-xs sm:text-sm"
+  />
+
+  <!-- Wgrywanie wideo i okładki z galerii -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+    <label class="block text-xs font-bold opacity-85">
+      Plik wideo z galerii
+      <input
+        id="adminEpVideoInput"
+        type="file"
+        accept="video/*"
+        onchange="handleAdminVideoSelect(event)"
+        class="mt-1 block w-full text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-extrabold file:bg-emerald-500 file:text-white"
+      />
+    </label>
+    <label class="block text-xs font-bold opacity-85">
+      Okładka z galerii (opcjonalnie)
+      <input
+        id="adminEpCoverInput"
+        type="file"
+        accept="image/*"
+        onchange="handleAdminCoverSelect(event)"
+        class="mt-1 block w-full text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-extrabold file:bg-sky-500 file:text-white"
+      />
+    </label>
+  </div>
+
+  <button
+    id="adminAddEpSubmitBtn"
+    type="submit"
+    class="px-4 py-2 rounded-full bg-emerald-500 text-white font-extrabold text-xs shadow hover:scale-105 active:scale-95 transition-transform"
+  >
+    Dodaj odcinek
+  </button>
+</form>
